@@ -110,6 +110,15 @@ async function serveStatic(request, response, pathname) {
 }
 
 const server = http.createServer(async (request, response) => {
+  response.setHeader("Access-Control-Allow-Origin", "*");
+  response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+  response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (request.method === "OPTIONS") {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
   try {
     const url = new URL(request.url, "http://localhost");
     if (url.pathname === "/api/login" && request.method === "POST") {

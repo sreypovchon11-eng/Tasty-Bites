@@ -1,0 +1,13 @@
+.kitchen-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:190px;background:linear-gradient(110deg,#fff 55%,#fff0e5);border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-bottom:18px;overflow:hidden}
+.kitchen-dashboard-head h2{margin:0;font-size:1.35rem}
+.kitchen-dashboard-head p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+.kitchen-chef{width:156px;height:156px;flex:0 0 156px;align-self:center;border:3px solid #fff3e5;border-radius:50%;background:#ff8a24;box-shadow:0 6px 16px rgba(111,58,18,.16);overflow:hidden}
+.kitchen-chef img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 20%}
+.kitchen-queue-head{margin:0 0 12px}
+.kitchen-table{min-width:560px}
+.kitchen-table td small{display:block;color:var(--muted);margin-top:3px}
+.kitchen-table-items{max-width:280px}
+@media(max-width:640px){
+  .kitchen-dashboard-head{min-height:150px;padding:16px}
+  .kitchen-chef{width:120px;height:120px;flex-basis:120px}
+}

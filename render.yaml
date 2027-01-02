@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: tasty-bites
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    disk:
+      name: tasty-bites-orders
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ORDERS_FILE
+        value: /var/data/orders.json
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false

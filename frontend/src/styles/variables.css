@@ -1,0 +1,15 @@
+:root{
+  --main:#FF8115;
+  --main-dark:#e56d07;
+  --card:#FFFCF4;
+  --ink:#292421;
+  --muted:#6d625a;
+  --bg:#FFF0E5;
+  --bg-soft:#fff7f0;
+  --line:#f0dfd1;
+  --surface:#fff;
+  --radius:18px;
+  --shadow:0 10px 28px rgba(41,36,33,.07);
+  --shadow-sm:0 4px 14px rgba(41,36,33,.06);
+  color-scheme:light;
+}

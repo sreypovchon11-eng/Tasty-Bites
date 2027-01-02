@@ -1,726 +1,20 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tasty Bites — Restaurant Ordering</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#FF8115">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiNGRjgxMTUiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE2IiByPSIzLjUiIGZpbGw9IiNGRkZDRjQiLz48cGF0aCBkPSJNMTMgNDBhMTkgMTkgMCAwIDEgMzggMFoiIGZpbGw9IiNGRkZDRjQiLz48cmVjdCB4PSIxMCIgeT0iNDMiIHdpZHRoPSI0NCIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PHBhdGggZD0iTTI4IDM2cTQgMyA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI5MjQyMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<meta name="google-site-verification" content="g5IXlqonqttaqCLUtG9AWQWulZILz1jy-dJDybTaRyc" />
-<style>
+import {authState} from "../../state/auth.state.js";
+import {toast} from "../../components/common/toast.js";
+import {cart} from "../../state/cart.state.js";
+import {APP_CONFIG} from "../../config/app-config.js";
+import {AuthService} from "../../services/auth.service.js";
+import {OrderApi} from "../../services/order.service.js";
+import {MenuService} from "../../services/menu.service.js";
+import {RestaurantService} from "../../services/restaurant.service.js";
+import {UserService} from "../../services/user.service.js";
+import {GROUPS,DEFAULT_MENU} from "../../services/menu.service.js";
+import {readStore} from "../../utils/storage.js";
+import {formatCurrency} from "../../utils/format-currency.js";
+import {formatTime} from "../../utils/format-date.js";
+import {isValidCustomerName} from "../../utils/validators.js";
 
-:root{
-  --main:#FF8115;
-  --main-dark:#e56d07;
-  --card:#FFFCF4;
-  --ink:#292421;
-  --muted:#6d625a;
-  --bg:#FFF0E5;
-  --bg-soft:#fff7f0;
-  --line:#f0dfd1;
-  --surface:#fff;
-  --radius:18px;
-  --shadow:0 10px 28px rgba(41,36,33,.07);
-  --shadow-sm:0 4px 14px rgba(41,36,33,.06);
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;font-family:"Poppins",system-ui,-apple-system,sans-serif;background:var(--bg-soft);color:var(--ink);min-height:100vh}
-a{color:inherit;text-decoration:none}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
-button:hover:not(:disabled){border-color:var(--main)}
-button:active:not(:disabled){transform:scale(.98)}
-button:disabled{opacity:.48;cursor:not-allowed}
-input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,select:focus,textarea:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(255,129,21,.16)}
-.hidden{display:none!important}
-.orange{color:var(--main)}
-.btn-primary{background:var(--main);border-color:var(--main);color:#fff;font-weight:600;border-radius:999px;padding:11px 22px;box-shadow:0 6px 16px rgba(255,129,21,.28)}
-.btn-primary:hover:not(:disabled){background:var(--main-dark);border-color:var(--main-dark)}
-.btn-outline{background:transparent;border:1.5px solid var(--main);color:var(--main);font-weight:600;border-radius:999px;padding:9px 18px}
-.btn-outline:hover:not(:disabled){background:var(--bg)}
-.btn-ghost{background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:500}
-.btn-danger{background:#d9382e;border-color:#d9382e;color:#fff;border-radius:10px;font-weight:500}
-.btn-outline-danger{background:transparent;border:1px solid #d9382e;color:#d9382e;border-radius:10px;font-weight:500}
-.btn-outline-danger:hover:not(:disabled){background:#fdeceb}
-.btn-sm{padding:6px 11px;font-size:.82rem;border-radius:9px}
-.brand{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
-.brand-logo{width:40px;height:40px;flex:0 0 40px;border-radius:12px;box-shadow:0 4px 12px rgba(255,129,21,.25)}
-.brand-name{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;line-height:1}
-.brand-sub{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
-.user-pill{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid #f7cfb0;border-radius:999px;padding:4px 12px 4px 5px;font-size:.84rem;font-weight:600;color:var(--ink)}
-.user-pill:hover{border-color:var(--main)}
-.user-dot{width:26px;height:26px;border-radius:50%;background:var(--main);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;object-fit:cover}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
-.flex-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0}
-.stat-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm)}
-.stat-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 46px}
-.stat-ico svg{width:22px;height:22px}
-.si-orange{background:#fff0e5;color:#FF8115}
-.si-green{background:#e7f6ec;color:#16a34a}
-.si-blue{background:#e8f0fe;color:#2563eb}
-.si-purple{background:#f3e8ff;color:#7c3aed}
-.si-amber{background:#fef3c7;color:#d97706}
-.stat-card strong{display:block;font-size:1.45rem;line-height:1.1;letter-spacing:-.02em}
-.stat-card small{color:var(--muted);font-size:.8rem}
-.status-pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.76rem;font-weight:600;border:1px solid transparent}
-.status-Pending{color:#b45309;background:#fff3e0;border-color:#fbd38d}
-.status-Preparing{color:#1d4ed8;background:#e8f0fe;border-color:#bfdbfe}
-.status-Ready{color:#6d28d9;background:#f3e8ff;border-color:#ddd6fe}
-.status-Out-for-Delivery{color:#c2410c;background:#fff0e5;border-color:#fdba74}
-.status-Delivered{color:#15803d;background:#e6f6ec;border-color:#bbf7d0}
-.status-Served{color:#15803d;background:#e6f6ec;border-color:#bbf7d0}
-.status-Cancelled{color:#b91c1c;background:#feeceb;border-color:#fecaca}
-.empty{color:var(--muted);font-size:.92rem;margin:8px 0}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:.88rem;font-weight:500;box-shadow:0 12px 26px rgba(41,36,33,.25);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:200}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-.btn-icon{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;position:relative;background:var(--surface);border:1px solid var(--line)}
-.btn-icon svg{width:19px;height:19px}
-.cart-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--main);color:#fff;font-size:.7rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
-#siteHeader{position:sticky;top:0;z-index:40;background:rgba(255,252,244,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.header-inner{max-width:1200px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.nav-links button{background:transparent;border:none;color:var(--muted);font-weight:500;padding:8px 14px;border-radius:999px}
-.nav-links button:hover,.nav-links button.on{color:var(--main);background:var(--bg);font-weight:600}
-.nav-actions{display:flex;align-items:center;gap:8px}
-.container{max-width:1200px;margin:auto;padding:24px 20px 60px}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.section-head h2{margin:0;font-size:1.65rem;letter-spacing:-.02em}
-.section-head p{margin:4px 0 0;color:var(--muted);font-size:.93rem}
-.center-head{text-align:center;margin-bottom:20px}
-.center-head h2{margin:0;font-size:2rem;letter-spacing:-.02em}
-.center-head p{margin:6px 0 0;color:var(--muted)}
-.hero{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:38px 36px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;overflow:hidden;position:relative;box-shadow:var(--shadow)}
-.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--main);font-size:.8rem;font-weight:600;padding:6px 14px;border-radius:999px;margin-bottom:14px}
-.hero h1{margin:0 0 12px;font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.12;letter-spacing:-.03em}
-.hero p{margin:0 0 22px;color:var(--muted);font-size:1rem;max-width:440px;line-height:1.6}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.hero-visual{position:relative;display:flex;align-items:center;justify-content:center;min-height:290px}
-.hero-blob{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffa04d,var(--main));box-shadow:0 24px 44px rgba(255,129,21,.28)}
-.hero-plate{position:relative;z-index:2;width:225px;height:225px;border-radius:50%;background:#fff;border:6px solid #fff;box-shadow:0 18px 38px rgba(41,36,33,.2);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
-.hero-plate img{width:100%;height:100%;object-fit:contain}
-.hero-float{position:absolute;z-index:3;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 10px 24px rgba(41,36,33,.12);font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:8px}
-.hero-float img{width:34px;height:34px;border-radius:10px}
-.hero-float.f1{top:16px;left:0}
-.hero-float.f2{bottom:18px;right:0}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 36px}
-.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm)}
-.feat-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:var(--bg);color:var(--main);display:flex;align-items:center;justify-content:center}
-.feat-ico svg{width:22px;height:22px}
-.feat b{display:block;font-size:.94rem}
-.feat small{color:var(--muted);font-size:.8rem}
-.search-bar{max-width:560px;margin:0 auto 16px;position:relative}
-.search-bar input{width:100%;border-radius:999px;padding:12px 18px 12px 44px;background:var(--card);box-shadow:var(--shadow-sm)}
-.search-bar svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
-.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.tabs button{border-radius:999px;padding:8px 18px;font-weight:500;background:var(--card);color:var(--muted)}
-.tabs button.on{background:var(--main);border-color:var(--main);color:#fff;font-weight:600;box-shadow:0 6px 14px rgba(255,129,21,.25)}
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.product-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
-.product-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#f5c59b}
-.product-img{background:var(--bg);border-radius:16px;height:150px;display:flex;align-items:center;justify-content:center;padding:12px;cursor:pointer;position:relative}
-.product-img img{width:112px;height:112px;object-fit:contain;transition:transform .18s ease}
-.product-card:hover .product-img img{transform:scale(1.06)}
-.product-cat{position:absolute;top:10px;left:10px;background:rgba(255,252,244,.92);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:600;color:var(--muted)}
-.product-body{display:flex;flex-direction:column;gap:4px;flex:1}
-.product-title{font-weight:600;font-size:.98rem;cursor:pointer;line-height:1.3}
-.product-title:hover{color:var(--main)}
-.product-rating{font-size:.78rem;color:var(--muted)}
-.product-rating span{color:#f59e0b;font-weight:700}
-.product-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:4px}
-.product-price{font-size:1.1rem;font-weight:700;color:var(--ink)}
-.btn-add-round{width:38px;height:38px;border-radius:50%;padding:0;background:var(--main);border-color:var(--main);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(255,129,21,.28)}
-.btn-add-round:hover:not(:disabled){background:var(--main-dark)}
-.btn-add-round svg{width:18px;height:18px}
-.cart-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:start}
-.cart-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
-.cart-item:last-child{border-bottom:none}
-.cart-item img{width:64px;height:64px;border-radius:14px;background:var(--bg);padding:6px;flex:0 0 64px}
-.cart-item-info{flex:1;min-width:120px}
-.cart-item-info b{display:block;font-size:.96rem}
-.cart-item-info small{color:var(--muted)}
-.qty-box{display:inline-flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:3px}
-.qty-box button{width:28px;height:28px;padding:0;border-radius:50%;border:none;background:var(--surface);font-weight:700}
-.qty-box span{min-width:20px;text-align:center;font-weight:600;font-size:.9rem}
-.summary-row{display:flex;justify-content:space-between;margin:10px 0;font-size:.95rem;color:var(--muted)}
-.summary-row.total{color:var(--ink);font-weight:700;font-size:1.18rem;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.steps{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
-.step{display:inline-flex;align-items:center;gap:6px;font-weight:500}
-.step b{width:22px;height:22px;border-radius:50%;background:var(--bg);color:var(--main);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem}
-.step.on{color:var(--ink);font-weight:600}
-.step.on b{background:var(--main);color:#fff}
-.step.done{color:#15803d}
-.step.done b{background:#e6f6ec;color:#15803d}
-.step-line{width:22px;height:2px;background:var(--line)}
-.step-line.done{background:#86c99f}
-.checkout-step{display:grid;gap:12px}
-.checkout-form{display:grid;gap:12px;margin-top:10px}
-.checkout-form label{display:grid;gap:5px;font-size:.86rem;font-weight:600}
-.checkout-nav{display:flex;justify-content:space-between;gap:10px}
-.checkout-nav button{flex:1}
-.location-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.location-status{margin:0;color:var(--muted);font-size:.8rem;font-weight:400}
-.mode-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg-soft);padding:4px;border-radius:999px;border:1px solid var(--line)}
-.mode-toggle button{border:none;background:transparent;border-radius:999px;padding:8px 10px;font-size:.86rem;font-weight:600;color:var(--muted)}
-.mode-toggle button.on{background:var(--main);color:#fff;box-shadow:0 4px 10px rgba(255,129,21,.22)}
-.order-success{background:#e9f8ef;border:1px solid #a8dfc0;color:#145c33;border-radius:14px;padding:14px;margin-top:12px;font-size:.92rem;line-height:1.5}
-.profile-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.avatar-lg{width:68px;height:68px;border-radius:50%;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:700;flex:0 0 68px;box-shadow:0 8px 18px rgba(255,129,21,.25);object-fit:cover}
-.profile-avatar-wrap{position:relative;width:68px;height:68px;flex:0 0 68px}
-.profile-avatar-wrap .avatar-lg{width:68px;height:68px}
-.avatar-upload-btn{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--main);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(41,36,33,.18)}
-.avatar-upload-btn svg{width:14px;height:14px}
-.avatar-upload-btn:hover:not(:disabled){background:var(--main-dark);border-color:var(--card)}
-.avatar-upload-input{display:none}
-.profile-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;margin-top:16px}
-.profile-form label{display:grid;gap:5px;font-size:.84rem;font-weight:600}
-.order-history-card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;background:#fff;display:grid;gap:8px}
-.order-item-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
-.order-item-line:last-child{border-bottom:none}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.modal-backdrop{position:fixed;inset:0;background:rgba(41,36,33,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;width:100%;max-width:410px;box-shadow:0 24px 54px rgba(41,36,33,.25);position:relative;max-height:92vh;overflow-y:auto}
-.modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;padding:0;font-size:1.1rem;line-height:1}
-.modal-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:16px}
-.modal-head h2{margin:0;font-size:1.4rem}
-.modal-head p{margin:0;color:var(--muted);font-size:.88rem}
-.login-form{display:grid;gap:12px}
-.login-form label{display:grid;gap:5px;font-size:.88rem;font-weight:600}
-.login-err{color:#c62828;font-size:.86rem;min-height:1.1em;margin:0}
-.modal-actions{display:flex;gap:10px;margin-top:4px}
-.modal-actions button{flex:1}
-.detail-img{background:var(--bg);border-radius:18px;padding:20px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.detail-img img{width:170px;height:170px;object-fit:contain}
-#siteFooter{border-top:1px solid var(--line);background:var(--card);padding:20px;text-align:center;color:var(--muted);font-size:.84rem}
-body.admin-mode{background:var(--bg-soft)}
-body.admin-mode #siteHeader,body.admin-mode #storefront,body.admin-mode #siteFooter{display:none}
-#adminShell{min-height:100vh;background:var(--bg-soft)}
-#adminShell:not(.hidden){display:grid;grid-template-columns:230px minmax(0,1fr)}
-.admin-sidebar{background:var(--ink);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:20px}
-.admin-brand{display:flex;align-items:center;gap:10px;padding:0 6px}
-.admin-brand .brand-name{color:#fff;font-size:1.18rem}
-.admin-nav{display:grid;gap:6px}
-.admin-nav button{background:transparent;border:0;color:rgba(255,255,255,.76);padding:11px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:500}
-.admin-nav button svg{width:18px;height:18px;flex:0 0 18px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
-.admin-nav button:hover{background:rgba(255,255,255,.08);color:#fff}
-.admin-nav button.on{background:var(--main);color:#fff;font-weight:600}
-.admin-sidebar-foot{margin-top:auto;display:grid;gap:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
-.admin-sidebar-foot button{background:rgba(255,255,255,.08);border:0;color:#fff;text-align:left}
-.admin-main{padding:24px 28px 48px;min-width:0}
-.admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.admin-topbar h1{margin:0;font-size:1.65rem}
-.admin-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.chart-wrap{width:100%;height:210px}
-.chart-wrap svg{width:100%;height:100%;display:block}
-.table-wrap{overflow-x:auto}
-.table-wrap table{width:100%;border-collapse:collapse;font-size:.9rem}
-.table-wrap th,.table-wrap td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.table-wrap th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.add-dish-form{display:grid;grid-template-columns:2fr 1.2fr 120px auto;gap:10px;margin-bottom:16px}
-.kitchen-row,.recent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
-.kitchen-row small,.recent-row small{color:var(--muted)}
-.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.settings-grid label{display:grid;gap:6px;font-size:.88rem;font-weight:600}
-.settings-grid small{color:var(--muted);font-weight:400}
-.settings-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
-.customer-name-edit{display:flex;align-items:center;gap:6px;min-width:220px}
-.customer-name-edit input{width:145px;min-width:0;padding:7px 9px}
-.customer-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff0e5;background:var(--main);flex:0 0 38px}
-.customer-name-cell{display:flex;align-items:center;gap:9px}
-#storeDetails{display:block;margin-top:6px}
-.kitchen-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:190px;background:linear-gradient(110deg,#fff 55%,#fff0e5);border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-bottom:18px;overflow:hidden}
-.kitchen-dashboard-head h2{margin:0;font-size:1.35rem}
-.kitchen-dashboard-head p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
-.kitchen-chef{width:156px;height:156px;flex:0 0 156px;align-self:center;border:3px solid #fff3e5;border-radius:50%;background:#ff8a24;box-shadow:0 6px 16px rgba(111,58,18,.16);overflow:hidden}
-.kitchen-chef img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 20%}
-.kitchen-queue-head{margin:0 0 12px}
-.kitchen-table{min-width:560px}
-.kitchen-table td small{display:block;color:var(--muted);margin-top:3px}
-.kitchen-table-items{max-width:280px}
-.recent-row img{width:40px;height:40px;border-radius:10px;background:var(--bg);padding:4px;flex:0 0 40px}
-.recent-row .rr-mid{flex:1;min-width:0}
-.nav-count{margin-left:auto;background:rgba(255,255,255,.22);color:#fff;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px}
-@media(max-width:960px){
-  .hero,.cart-layout,.two-col{grid-template-columns:1fr}
-  .hero{padding:26px 22px}
-  .features{grid-template-columns:1fr}
-  #adminShell:not(.hidden){grid-template-columns:1fr}
-  .admin-nav{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
-  .admin-main{padding:18px 16px 40px}
-}
-@media(max-width:640px){
-  .header-inner{padding:10px 14px}
-  .nav-links{order:3;width:100%;justify-content:center}
-  .hero-blob{width:230px;height:230px}
-  .hero-plate{width:175px;height:175px}
-  .kitchen-dashboard-head{min-height:150px;padding:16px}
-  .kitchen-chef{width:120px;height:120px;flex-basis:120px}
-  .settings-grid{grid-template-columns:1fr}
-  .admin-grid-2,.add-dish-form{grid-template-columns:1fr}
-}
-</style>
-</head>
-<body>
-
-<header id="siteHeader">
-  <div class="header-inner">
-    <div class="brand" data-nav="home">
-      <svg class="brand-logo" viewBox="0 0 64 64" role="img" aria-label="Tasty Bites Logo">
-<rect width="64" height="64" rx="16" fill="#FF8115"/>
-<circle cx="32" cy="16" r="3.5" fill="#FFFCF4"/>
-<path d="M13 40a19 19 0 0 1 38 0Z" fill="#FFFCF4"/>
-<rect x="10" y="43" width="44" height="5" rx="2.5" fill="#292421"/>
-<circle cx="26" cy="32" r="2.2" fill="#292421"/>
-<circle cx="38" cy="32" r="2.2" fill="#292421"/>
-<path d="M28 36q4 3 8 0" fill="none" stroke="#292421" stroke-width="2" stroke-linecap="round"/>
-</svg>
-      <div>
-        <span class="brand-name" data-shop-name>Tasty Bites</span>
-        <span class="brand-sub">Good Food, Good Mood.</span>
-      </div>
-    </div>
-    <nav class="nav-links" aria-label="Main navigation">
-      <button type="button" data-nav="home" id="navHome">Home</button>
-      <button type="button" data-nav="menu" id="navMenu">Menu</button>
-      <button type="button" data-nav="about" id="navAbout">About</button>
-      <button type="button" data-nav="contact" id="navContact">Contact</button>
-    </nav>
-    <div class="nav-actions">
-      <button type="button" class="btn-icon" id="headerSearchBtn" aria-label="Search menu" title="Search menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <button type="button" class="btn-icon" id="headerCartBtn" aria-label="Your Cart" title="Your Cart">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"/></svg>
-        <span id="cartBadge" class="cart-badge hidden">0</span>
-      </button>
-      <button type="button" class="btn-primary btn-sm" id="loginBtn">Login</button>
-      <button type="button" class="user-pill hidden" id="profileBtn" title="My Profile">
-        <img class="user-dot" id="userDot" src="profile-avatar.png" alt="">
-        <span id="userLabel">User</span>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main id="storefront">
-  <!-- HOME -->
-  <section id="viewHome" class="container">
-    <div class="hero">
-      <div>
-        <span class="hero-tag">&#128293; Fresh &amp; Delicious Everyday</span>
-        <h1>Delicious Food<br><span class="orange">At Your Fingertips</span></h1>
-        <p>Fresh ingredients. Great taste. Fast delivery to your table or right to your door.</p>
-        <div class="hero-actions">
-          <button type="button" class="btn-primary" data-nav="menu">Order Now &rarr;</button>
-          <button type="button" class="btn-outline" data-nav="about">Our Story</button>
-        </div>
-      </div>
-      <div class="hero-visual">
-        <div class="hero-blob"></div>
-        <div class="hero-plate"><img id="heroDishImg" alt="Featured dish"></div>
-        <div class="hero-float f1"><img id="heroFloatImg1" alt=""><div><b>4.8 &#11088;</b><br><small style="color:var(--muted)">1.2k reviews</small></div></div>
-        <div class="hero-float f2"><img id="heroFloatImg2" alt=""><div><b>30 min</b><br><small style="color:var(--muted)">Fast Delivery</small></div></div>
-      </div>
-    </div>
-
-    <div class="features">
-      <div class="feat">
-        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/></svg></div>
-        <div><b>Fast Delivery</b><small>Within 30 mins</small></div>
-      </div>
-      <div class="feat">
-        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.5a4 4 0 0 1 .5-7.9A5 5 0 0 1 16 5a4 4 0 0 1 2 7.5V19H6v-5.5Z"/><path d="M6 15h12"/></svg></div>
-        <div><b>Fresh &amp; Healthy</b><small>Quality Ingredients</small></div>
-      </div>
-      <div class="feat">
-        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.7 8 9.9 4.6-1.2 8-4.9 8-9.9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <div><b>Secure Ordering</b><small>100% Safe &amp; Easy</small></div>
-      </div>
-    </div>
-
-    <div class="section-head">
-      <div>
-        <h2>Our Popular <span class="orange">Menu</span></h2>
-        <p>Discover our most loved dishes</p>
-      </div>
-      <button type="button" class="btn-primary btn-sm" data-nav="menu">View All &rarr;</button>
-    </div>
-    <div id="popularGrid" class="menu-grid"></div>
-  </section>
-
-  <!-- MENU -->
-  <section id="viewMenu" class="container hidden">
-    <div class="center-head">
-      <h2>Our <span class="orange">Menu</span></h2>
-      <p>Explore our tasty menu</p>
-    </div>
-    <div class="search-bar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search for a dish..." aria-label="Search for a dish">
-    </div>
-    <div id="tabs" class="tabs"></div>
-    <div id="menuGrid" class="menu-grid"></div>
-  </section>
-
-  <!-- CART & CHECKOUT -->
-  <section id="viewCart" class="container hidden">
-    <div class="section-head">
-      <div>
-        <h2>Your <span class="orange">Cart</span></h2>
-        <p>Review your dishes and place your order</p>
-      </div>
-      <button type="button" class="btn-outline btn-sm" data-nav="menu">&larr; Continue Shopping</button>
-    </div>
-    <div class="cart-layout">
-      <div class="card">
-        <div id="cartItems"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin:0 0 8px">Order Summary</h3>
-        <div class="steps" aria-label="Checkout progress">
-          <span class="step on" data-step-indicator="1" aria-current="step"><b>1</b> Details</span>
-          <span class="step-line" data-step-line="1"></span>
-          <span class="step" data-step-indicator="2"><b>2</b> Payment</span>
-          <span class="step-line" data-step-line="2"></span>
-          <span class="step" data-step-indicator="3"><b>3</b> Done</span>
-        </div>
-        <div class="summary-row"><span>Subtotal</span><span id="sumSub">$0.00</span></div>
-        <div class="summary-row"><span>Delivery Fee</span><span id="sumFee">$0.00</span></div>
-        <div class="summary-row total"><span>Total</span><span id="sumTotal">$0.00</span></div>
-        <form id="checkoutForm" class="checkout-form">
-          <div id="checkoutStep1" class="checkout-step">
-            <div class="mode-toggle">
-              <button type="button" id="modeDineIn" class="on">Dine-in</button>
-              <button type="button" id="modeDelivery">Delivery (+$1)</button>
-            </div>
-            <label>Full Name
-              <input name="customer" id="coName" placeholder="Your full name" required>
-            </label>
-            <label id="tableLabel">Table Number
-              <input name="table" id="coTable" type="number" min="1" placeholder="e.g. 5" required>
-            </label>
-            <label id="addressLabel" class="hidden">Delivery Address
-              <input name="address" id="coAddress" placeholder="#123, Phnom Penh, Cambodia">
-            </label>
-            <div id="deliveryLocationActions" class="location-actions hidden">
-              <button type="button" class="btn-outline btn-sm" id="useCurrentLocationBtn">Use my current location</button>
-              <a id="deliveryMapLink" class="btn-ghost btn-sm hidden" target="_blank" rel="noopener noreferrer">Preview route</a>
-            </div>
-            <p id="deliveryLocationMsg" class="location-status" role="status" aria-live="polite"></p>
-            <div class="checkout-nav">
-              <button type="submit" class="btn-primary" id="continueToPaymentBtn">Continue to Payment &rarr;</button>
-            </div>
-          </div>
-          <div id="checkoutStep2" class="checkout-step hidden">
-            <label>Payment Method
-              <select name="payment" id="coPayment">
-                <option value="Cash">Cash</option>
-                <option value="ABA / QR">ABA / KHQR</option>
-                <option value="Card">Credit / Debit Card</option>
-              </select>
-            </label>
-            <div class="checkout-nav">
-              <button type="button" class="btn-outline" id="backToDetailsBtn">&larr; Back</button>
-              <button type="submit" class="btn-primary" id="placeOrderBtn">Place Order &rarr;</button>
-            </div>
-          </div>
-        </form>
-        <div id="checkoutStep3" class="checkout-step hidden">
-          <div id="orderMsg" class="order-success" role="status"></div>
-          <button type="button" class="btn-outline" data-nav="menu">Continue Shopping</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROFILE -->
-  <section id="viewProfile" class="container hidden">
-    <div class="card">
-      <div class="profile-top">
-        <div class="profile-avatar-wrap">
-          <img id="profileAvatar" class="avatar-lg" src="profile-avatar.png" alt="Customer profile avatar">
-          <button type="button" class="avatar-upload-btn" id="profileAvatarButton" title="Change profile photo" aria-label="Change profile photo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-          </button>
-          <input type="file" id="profileAvatarInput" class="avatar-upload-input" accept="image/png,image/jpeg,image/webp">
-        </div>
-        <div style="flex:1;min-width:180px">
-          <h2 id="profileName" style="margin:0 0 2px">User</h2>
-          <p style="margin:0;color:var(--muted);font-size:.9rem">Customer account</p>
-        </div>
-        <button type="button" class="btn-outline btn-sm" data-nav="menu">Order More</button>
-        <button type="button" class="btn-outline btn-sm" id="enableDeliveryAlerts">Enable delivery alerts</button>
-        <button type="button" class="btn-danger btn-sm" id="profileLogoutBtn">Logout</button>
-      </div>
-      <form id="profileForm" class="profile-form">
-        <label>Display Name
-          <input name="displayName" id="profileDisplayName" maxlength="80" required>
-        </label>
-        <label>Phone Number
-          <input name="phone" id="profilePhone" placeholder="012 345 678">
-        </label>
-        <label>Default Table
-          <input name="table" id="profileTable" type="number" min="1" placeholder="e.g. 5">
-        </label>
-        <label>Delivery Address
-          <input name="address" id="profileAddress" placeholder="#123, Phnom Penh, Cambodia">
-        </label>
-        <button type="submit" class="btn-primary btn-sm">Save Profile</button>
-      </form>
-      <p id="profileMsg" style="margin:8px 0 0;font-size:.86rem;color:#15803d"></p>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-ico si-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></div><div><strong id="pStatOrders">0</strong><small>Total Orders</small></div></div>
-      <div class="stat-card"><div class="stat-ico si-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><strong id="pStatActive">0</strong><small>Active Orders</small></div></div>
-      <div class="stat-card"><div class="stat-ico si-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></div><div><strong id="pStatCancelled">0</strong><small>Cancelled</small></div></div>
-      <div class="stat-card"><div class="stat-ico si-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><strong id="pStatSpent">$0.00</strong><small>Total Spent</small></div></div>
-    </div>
-
-    <div class="card">
-      <div class="section-head" style="margin-bottom:12px">
-        <div>
-          <h2 style="font-size:1.25rem">My Ordered Products</h2>
-          <p>Cancel individual products or whole orders before they are ready or served.</p>
-        </div>
-      </div>
-      <div id="profileOrdersWrap"></div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="viewAbout" class="container hidden">
-    <div class="center-head">
-      <h2>About <span class="orange">Tasty Bites</span></h2>
-      <p>Good Food, Good Mood — crafted fresh every day.</p>
-    </div>
-    <div class="two-col">
-      <div class="card">
-        <h3 style="margin-top:0">Our Kitchen Story</h3>
-        <p style="color:var(--muted);line-height:1.7">We bring together favorite Cambodian classics like Beef Lok Lak and Fish Amok alongside comforting global dishes—all cooked to order with fresh local ingredients.</p>
-        <p style="color:var(--muted);line-height:1.7">Order right from your table or choose fast delivery anywhere in the city.</p>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0">Opening Hours</h3>
-        <div class="summary-row"><span>Monday &ndash; Friday</span><b>8:00 AM &ndash; 10:00 PM</b></div>
-        <div class="summary-row"><span>Saturday &ndash; Sunday</span><b>9:00 AM &ndash; 11:00 PM</b></div>
-        <div class="summary-row"><span>Location</span><b><a href="https://www.google.com/maps/search/?api=1&amp;query=%23123%2C%20Phnom%20Penh%2C%20Cambodia" target="_blank" rel="noopener noreferrer">#123, Phnom Penh, Cambodia &mdash; View map</a></b></div>
-        <div class="summary-row"><span>Hotline</span><b>012 345 678</b></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="viewContact" class="container hidden">
-    <div class="center-head">
-      <h2>Contact <span class="orange">Us</span></h2>
-      <p>Questions or feedback? Send us a message.</p>
-    </div>
-    <div class="two-col">
-      <div class="card">
-        <h3 style="margin-top:0">Get in Touch</h3>
-        <p style="color:var(--muted)">&#128205; <a href="https://www.google.com/maps/search/?api=1&amp;query=%23123%2C%20Phnom%20Penh%2C%20Cambodia" target="_blank" rel="noopener noreferrer">#123, Phnom Penh, Cambodia &mdash; View map</a></p>
-        <p style="color:var(--muted)">&#128222; 012 345 678</p>
-        <p style="color:var(--muted)">&#9993; hello@tastybites.example</p>
-      </div>
-      <div class="card">
-        <form id="contactForm" class="checkout-form" style="margin:0">
-          <label>Name <input name="name" required placeholder="Your name"></label>
-          <label>Message <textarea name="message" rows="3" required placeholder="How can we help?"></textarea></label>
-          <button type="submit" class="btn-primary">Send Message</button>
-          <p id="contactMsg" style="margin:0;color:#15803d;font-size:.88rem"></p>
-        </form>
-      </div>
-    </div>
-  </section>
-</main>
-
-<section id="adminShell" class="hidden" aria-label="Admin Console">
-  <aside class="admin-sidebar">
-    <div class="admin-brand">
-      <svg class="brand-logo" viewBox="0 0 64 64" role="img" aria-label="Tasty Bites Logo">
-<rect width="64" height="64" rx="16" fill="#FF8115"/>
-<circle cx="32" cy="16" r="3.5" fill="#FFFCF4"/>
-<path d="M13 40a19 19 0 0 1 38 0Z" fill="#FFFCF4"/>
-<rect x="10" y="43" width="44" height="5" rx="2.5" fill="#292421"/>
-<circle cx="26" cy="32" r="2.2" fill="#292421"/>
-<circle cx="38" cy="32" r="2.2" fill="#292421"/>
-<path d="M28 36q4 3 8 0" fill="none" stroke="#292421" stroke-width="2" stroke-linecap="round"/>
-</svg>
-      <div><span class="brand-name" data-shop-name>Tasty Bites</span><span class="brand-sub" style="color:rgba(255,255,255,.55)">Admin Console</span></div>
-    </div>
-    <nav class="admin-nav" aria-label="Admin navigation">
-      <button type="button" data-atab="dashboard" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button>
-      <button type="button" data-atab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4Z"/><path d="M9 9h6M9 13h4"/></svg>Orders <span id="sideOrderCount" class="nav-count hidden">0</span></button>
-      <button type="button" data-atab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button>
-      <button type="button" data-atab="kitchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 13.5a4 4 0 0 1 .5-7.9A5 5 0 0 1 16 5a4 4 0 0 1 2 7.5V19H6v-5.5Z"/><path d="M6 15h12"/></svg>Kitchen</button>
-      <button type="button" data-atab="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 1.8 5 4.5"/></svg>Customers</button>
-      <button type="button" data-atab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.5 7.5 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a7.5 7.5 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a7.5 7.5 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a7.5 7.5 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>Settings</button>
-    </nav>
-    <div class="admin-sidebar-foot"><button type="button" id="adminLogoutBtn">Logout</button></div>
-  </aside>
-  <main class="admin-main">
-    <div class="admin-topbar"><h1 id="adminHeading">Dashboard</h1><button type="button" class="user-pill" id="adminAvatarButton" title="Change admin profile photo" aria-label="Change admin profile photo"><span class="user-dot" id="adminInitial">A</span><span id="adminNameLabel">Admin</span></button><input type="file" id="adminAvatarInput" class="avatar-upload-input" accept="image/png,image/jpeg,image/webp"></div>
-    <section id="atabDashboard">
-      <div class="stats-grid" style="margin-top:0">
-        <div class="stat-card"><div class="stat-ico si-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"/></svg></div><div><strong id="adTotalOrders">0</strong><small>Total Orders</small></div></div>
-        <div class="stat-card"><div class="stat-ico si-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><strong id="adRevenue">$0.00</strong><small>Total Revenue</small></div></div>
-        <div class="stat-card"><div class="stat-ico si-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg></div><div><strong id="adCustomers">0</strong><small>Customers</small></div></div>
-        <div class="stat-card"><div class="stat-ico si-amber"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7L12 2Z"/></svg></div><div><strong id="adRating">4.8</strong><small>Rating</small></div></div>
-      </div>
-      <div class="admin-grid-2">
-        <div class="card">
-          <div class="flex-between" style="margin-bottom:10px">
-            <h3 style="margin:0">Sales Overview</h3>
-            <small style="color:var(--muted)">Recent orders</small>
-          </div>
-          <div id="salesChart" class="chart-wrap"></div>
-        </div>
-        <div class="card">
-          <div class="flex-between" style="margin-bottom:10px">
-            <h3 style="margin:0">Recent Orders</h3>
-            <button type="button" class="btn-outline btn-sm" data-atab="orders">View All &rarr;</button>
-          </div>
-          <div id="adRecentOrders"></div>
-        </div>
-      </div>
-    </section>
-    <section id="atabOrders" class="hidden">
-      <div class="card"><div class="flex-between"><h3>All Orders</h3><button type="button" class="btn-danger btn-sm" id="clearOrdersBtn">Clear all orders</button></div><div id="ordersWrap" class="table-wrap"></div></div>
-    </section>
-    <section id="atabMenu" class="hidden">
-      <div class="card"><h3 style="margin-top:0">Manage Menu</h3>
-        <form id="addDishForm" class="add-dish-form">
-          <input name="name" placeholder="Dish name" required>
-          <select name="cat" id="dishCatSelect" aria-label="Dish category"></select>
-          <input name="price" type="number" min="0.5" step="0.5" placeholder="Price ($)" required>
-          <button type="submit" class="btn-primary btn-sm">+ Add Dish</button>
-        </form>
-        <div id="adminMenuWrap" class="table-wrap"></div>
-      </div>
-    </section>
-    <section id="atabKitchen" class="hidden">
-      <div class="kitchen-dashboard-head">
-        <div><h2>Kitchen Dashboard</h2><p>Track every order from preparation to delivery.</p></div>
-        <div class="kitchen-chef"><img src="kitchen-chef.png" alt="Chef with a white hat and folded arms"></div>
-      </div>
-      <div class="stats-grid" style="margin-top:0">
-        <div class="stat-card"><div class="stat-ico si-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><strong id="kNew">0</strong><small>New Orders</small></div></div>
-        <div class="stat-card"><div class="stat-ico si-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 13.5a4 4 0 0 1 .5-7.9A5 5 0 0 1 16 5a4 4 0 0 1 2 7.5V19H6v-5.5Z"/></svg></div><div><strong id="kPrep">0</strong><small>Preparing</small></div></div>
-        <div class="stat-card"><div class="stat-ico si-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg></div><div><strong id="kReady">0</strong><small>Ready</small></div></div>
-        <div class="stat-card"><div class="stat-ico si-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/></svg></div><div><strong id="kDelivery">0</strong><small>On Delivery</small></div></div>
-      </div>
-      <div class="card">
-        <div class="flex-between kitchen-queue-head"><h3 style="margin:0">Orders Queue</h3><button type="button" class="btn-outline btn-sm" data-atab="orders">View All &rarr;</button></div>
-        <div id="kitchenQueue" class="table-wrap"></div>
-      </div>
-    </section>
-    <section id="atabCustomers" class="hidden">
-      <div class="card"><h3 style="margin-top:0">Customers</h3><div id="customersWrap" class="table-wrap"></div></div>
-    </section>
-    <section id="atabSettings" class="hidden">
-      <div class="card">
-        <h3 style="margin:0 0 6px">Store Settings</h3>
-        <p style="margin:0 0 18px;color:var(--muted)">Update the store details shown to customers and used for delivery directions.</p>
-        <form id="settingsForm">
-          <div class="settings-grid">
-            <label>Store name<input id="settingShopName" name="shopName" maxlength="80" required></label>
-            <label>Admin display name<input id="settingAdminName" name="adminName" maxlength="80" required></label>
-            <label>Store address<input id="settingShopAddress" name="shopAddress" maxlength="180" required></label>
-            <label>Delivery fee (USD)<input id="settingDeliveryFee" name="deliveryFee" type="number" min="0" step="0.01" required></label>
-            <label>Contact phone<input id="settingPhone" name="phone" type="tel" maxlength="40" placeholder="Optional"></label>
-            <label>Opening time<input id="settingOpenTime" name="openTime" type="time"></label>
-            <label>Closing time<input id="settingCloseTime" name="closeTime" type="time"></label>
-          </div>
-          <div class="settings-actions">
-            <a id="shopMapLink" class="btn-outline btn-sm" href="https://www.google.com/maps/search/?api=1&query=%23123%2C%20Phnom%20Penh%2C%20Cambodia" target="_blank" rel="noopener noreferrer">View shop on map</a>
-            <button type="submit" class="btn-primary">Save Settings</button>
-          </div>
-        </form>
-      </div>
-    </section>
-  </main>
-</section>
-
-<footer id="siteFooter">
-  &copy; 2027 <b data-shop-name>Tasty Bites</b> &mdash; Good Food, Good Mood.
-  <span id="storeDetails"><a id="storeMapFooter" href="https://www.google.com/maps/search/?api=1&query=%23123%2C%20Phnom%20Penh%2C%20Cambodia" target="_blank" rel="noopener noreferrer">#123, Phnom Penh, Cambodia</a><span id="storePublicInfo"> &bull; Business hours not set &bull; Phone not set</span></span>
-</footer>
-
-<!-- DISH DETAIL MODAL -->
-<div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-  <div class="modal">
-    <button type="button" class="modal-close" id="closeDetailBtn" aria-label="Close">&times;</button>
-    <div class="detail-img"><img id="detailImg" alt=""></div>
-    <h2 id="detailTitle" style="margin:0 0 4px">Dish</h2>
-    <div class="product-rating" style="margin-bottom:8px"><span>&#9733; 4.8</span> (1.2k reviews) &bull; <span id="detailCat" style="color:var(--muted);font-weight:500"></span></div>
-    <div style="font-size:1.45rem;font-weight:700;color:var(--main);margin-bottom:8px" id="detailPrice">$0.00</div>
-    <p style="margin:0 0 16px;color:var(--muted);font-size:.9rem;line-height:1.55">Freshly prepared to order with quality ingredients.</p>
-    <div class="flex-between" style="margin-bottom:14px">
-      <span style="font-weight:600">Quantity</span>
-      <div class="qty-box">
-        <button type="button" id="detailMinus">&minus;</button>
-        <span id="detailQty">1</span>
-        <button type="button" id="detailPlus">+</button>
-      </div>
-    </div>
-    <button type="button" class="btn-primary" id="detailAddBtn" style="width:100%">Add to Cart</button>
-  </div>
-</div>
-
-<!-- Shared customer and admin login -->
-<div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-  <div class="modal">
-    <button type="button" class="modal-close" id="cancelLoginBtn" aria-label="Close">&times;</button>
-    <div class="modal-head">
-      <svg class="brand-logo" viewBox="0 0 64 64" role="img" aria-label="Tasty Bites Logo">
-<rect width="64" height="64" rx="16" fill="#FF8115"/>
-<circle cx="32" cy="16" r="3.5" fill="#FFFCF4"/>
-<path d="M13 40a19 19 0 0 1 38 0Z" fill="#FFFCF4"/>
-<rect x="10" y="43" width="44" height="5" rx="2.5" fill="#292421"/>
-<circle cx="26" cy="32" r="2.2" fill="#292421"/>
-<circle cx="38" cy="32" r="2.2" fill="#292421"/>
-<path d="M28 36q4 3 8 0" fill="none" stroke="#292421" stroke-width="2" stroke-linecap="round"/>
-</svg>
-      <h2 id="loginTitle">Sign in</h2>
-      <p>Customers and administrators can sign in here.</p>
-    </div>
-    <form id="loginForm" class="login-form">
-      <label>Username
-        <input name="username" id="loginUser" placeholder="Enter your name" autocomplete="username" required>
-      </label>
-      <label>Password
-        <input name="password" id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password" required>
-      </label>
-      <p id="loginErr" class="login-err" role="alert"></p>
-      <div class="modal-actions">
-        <button type="submit" class="btn-primary">Login</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div id="toast" role="status" aria-live="polite"></div>
-
-<script>
 const ICONS = {"Shrimp Tempura": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMjAgNjZMNTggMzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTIwIDY2TDU4IDM0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGMyN2IiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTM4IDcwTDc2IDQwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zOCA3MEw3NiA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBjMjdiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OCAzNGw0LTE1IDggN1oiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNzYgNDBsNi0xNCA2IDhaIiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSI2MCIgcj0iMiIgZmlsbD0iI2ZmZDU0ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjUwIiByPSIyIiBmaWxsPSIjZmZkNTRmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjMzIiBjeT0iNTciIHI9IjIiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTQiIGN5PSI1NyIgcj0iMiIgZmlsbD0iI2ZmZDU0ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjQ4IiByPSIyIiBmaWxsPSIjZmZkNTRmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iNTciIHI9IjIiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjciIGN5PSI1NCIgcj0iMiIgZmlsbD0iI2ZmZDU0ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MyIgY3k9IjYxIiByPSIyIiBmaWxsPSIjZmZkNTRmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjwvc3ZnPg==", "Chicken Satay": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTYgNzhMNDIgMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E5NzQzZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMjQiIGN5PSI2MCIgcng9IjkiIHJ5PSI3IiBmaWxsPSIjZDk4YzM0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTMwIDI0IDYwKSIvPjxlbGxpcHNlIGN4PSIzMCIgY3k9IjQ2IiByeD0iOSIgcnk9IjciIGZpbGw9IiNkOThjMzQiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzAgNDYpIi8+PGVsbGlwc2UgY3g9IjM2IiBjeT0iMzIiIHJ4PSI5IiByeT0iNyIgZmlsbD0iI2Q5OGMzNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0zMCAzNiAzMikiLz48cGF0aCBkPSJNNDIgNzhMNjggMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E5NzQzZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI2MCIgcng9IjkiIHJ5PSI3IiBmaWxsPSIjZDk4YzM0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTMwIDUwIDYwKSIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9IjQ2IiByeD0iOSIgcnk9IjciIGZpbGw9IiNkOThjMzQiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgNTYgNDYpIi8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iMzIiIHJ4PSI5IiByeT0iNyIgZmlsbD0iI2Q5OGMzNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0zMCA2MiAzMikiLz48ZWxsaXBzZSBjeD0iNzYiIGN5PSI2OCIgcng9IjExIiByeT0iNyIgZmlsbD0iI2I1NjUxZCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNzYgNjgpIi8+PC9zdmc+", "Beef Lok Lak": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48ZWxsaXBzZSBjeD0iMjAiIGN5PSI1OCIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDIwIDU4KSIvPjxlbGxpcHNlIGN4PSI3NiIgY3k9IjU4IiByeD0iMTEiIHJ5PSI2IiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDc2IDU4KSIvPjxyZWN0IHg9IjI4IiB5PSI0NiIgd2lkdGg9IjE1IiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0xMCAzNS41IDUzLjApIi8+PHJlY3QgeD0iNDYiIHk9IjQwIiB3aWR0aD0iMTUiIGhlaWdodD0iMTQiIHJ4PSIzIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTIgNTMuNSA0Ny4wKSIvPjxyZWN0IHg9IjU2IiB5PSI1NiIgd2lkdGg9IjE1IiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC04IDYzLjUgNjMuMCkiLz48cmVjdCB4PSIzOCIgeT0iNjAiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgxNSA0NS41IDY3LjApIi8+PGNpcmNsZSBjeD0iNzIiIGN5PSI3MCIgcj0iOCIgZmlsbD0iI2M1ZTFhNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjcyIiByPSI4IiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==", "Grilled Salmon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMjIgNTRRMzQgMzIgNzYgNDJRODAgNjIgNjIgNzBRMzYgNzQgMjIgNTRaIiBmaWxsPSIjZmY4ZjZiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTM2IDQ2bDEwIDIyTTUwIDQxbDEwIDI0TTY0IDQybDggMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyNCIgY3k9Ijc0IiByPSIxMCIgZmlsbD0iI2ZmZDU0ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMjQgNjV2MThNMTUgNzRoMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Chicken Teriyaki Rice": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiNjNjI4MjgiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMzQiIGN5PSI0NCIgcng9IjgiIHJ5PSIxMSIgZmlsbD0iIzhkNGExZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDM0IDQ0KSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ0IiByeD0iOCIgcnk9IjExIiBmaWxsPSIjOGQ0YTFmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMjAgNDggNDQpIi8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iNDQiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiM4ZDRhMWYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCA2MiA0NCkiLz48Y2lyY2xlIGN4PSIzMyIgY3k9IjM2IiByPSIxLjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzUiIGN5PSI0MCIgcj0iMS41IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNDYiIHI9IjEuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjM5IiByPSIxLjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDMiIGN5PSI0NCIgcj0iMS41IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iNDQiIHI9IjEuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQxIiByPSIxLjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTUiIGN5PSI0NyIgcj0iMS41IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjYyIiBjeT0iNDAiIHI9IjEuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNjAgMTRMODggNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E5NzQzZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNzAgMTJMOTAgMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E5NzQzZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Caesar Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iIzljY2M2NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiNlY2VmZjEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMjgiIGN5PSIzOCIgcng9IjExIiByeT0iNiIgZmlsbD0iI2FlZDU4MSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC00MCAyOCAzOCkiLz48ZWxsaXBzZSBjeD0iNDgiIGN5PSIzMiIgcng9IjExIiByeT0iNiIgZmlsbD0iI2FlZDU4MSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC05MCA0OCAzMikiLz48ZWxsaXBzZSBjeD0iNjgiIGN5PSIzOCIgcng9IjExIiByeT0iNiIgZmlsbD0iI2FlZDU4MSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDQwIDY4IDM4KSIvPjxyZWN0IHg9IjMwIiB5PSI0MCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iI2YwYzI3YiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDM1LjAgNDUuMCkiLz48cmVjdCB4PSI1MCIgeT0iNDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiNmMGMyN2IiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCA1NS4wIDQ1LjApIi8+PHJlY3QgeD0iNjIiIHk9IjQwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiBmaWxsPSIjZjBjMjdiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMjAgNjcuMCA0NS4wKSIvPjxwYXRoIGQ9Ik0zNiAzNGw4IDYgNi02IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+", "Chicken Avocado Bowl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiMwMDg5N2IiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMzQiIGN5PSI0MiIgcng9IjEzIiByeT0iMTgiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzQgNDIpIi8+PGVsbGlwc2UgY3g9IjM0IiBjeT0iNDIiIHJ4PSI5IiByeT0iMTQiIGZpbGw9IiNkY2U3NzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzQgNDIpIi8+PGNpcmNsZSBjeD0iMzUiIGN5PSI0NSIgcj0iNSIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSI1MiIgeT0iMzQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIwIiByeD0iNCIgZmlsbD0iI2U4YTg1YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDU2LjUgNDQuMCkiLz48cmVjdCB4PSI2MyIgeT0iMzQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIwIiByeD0iNCIgZmlsbD0iI2U4YTg1YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDY3LjUgNDQuMCkiLz48L3N2Zz4=", "Grilled Beef Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48ZWxsaXBzZSBjeD0iMjYiIGN5PSI1NiIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0zMCAyNiA1NikiLz48ZWxsaXBzZSBjeD0iNjgiIGN5PSI1MiIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDMwIDY4IDUyKSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjcwIiByeD0iMTEiIHJ5PSI2IiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA3MCkiLz48ZWxsaXBzZSBjeD0iNDYiIGN5PSI0NCIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDgwIDQ2IDQ0KSIvPjxyZWN0IHg9IjI0IiB5PSI1MiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjExIiByeD0iNSIgZmlsbD0iIzhkNTUyNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0yNSAzOC4wIDU3LjUpIi8+PHBhdGggZD0iTTMxIDYwbDgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjQ0IiB5PSI2MCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjExIiByeD0iNSIgZmlsbD0iIzhkNTUyNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0yNSA1OC4wIDY1LjUpIi8+PHBhdGggZD0iTTUxIDY4bDgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjQwIiB5PSIzOCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjExIiByeD0iNSIgZmlsbD0iIzhkNTUyNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0yNSA1NC4wIDQzLjUpIi8+PHBhdGggZD0iTTQ3IDQ2bDgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iNjgiIHI9IjYiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "Chocolate Lava Cake": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMjYgNjZMMzIgMzZRNDggMjggNjQgMzZMNzAgNjZRNDggNzYgMjYgNjZaIiBmaWxsPSIjNWQzYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTM0IDM4UTQ4IDMwIDYyIDM4UTYwIDUwIDU1IDQ1UTUyIDcwIDQ2IDYwUTQ0IDQ2IDM0IDM4WiIgZmlsbD0iIzNlMWYxMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iMjgiIHI9IjYiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "Mango Sticky Rice": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTQgNjIgUTE4IDM2IDMyIDM4IFE0OCAzNiA1MCA2MiBRMzIgNzAgMTQgNjJaIiBmaWxsPSIjZmZmZGY1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ0IDcyUTQ4IDUyIDY0IDQyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NCA3MlE0OCA1MiA2NCA0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjMTA3IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01NiA3MlE2MCA1MiA3NiA0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTYgNzJRNjAgNTIgNzYgNDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmYzEwNyIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjggNzJRNzIgNTIgODggNDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTY4IDcyUTcyIDUyIDg4IDQyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmMxMDciIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMjciIGN5PSI1MiIgcj0iMS41IiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM3IiBjeT0iNDUiIHI9IjEuNSIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjU3IiByPSIxLjUiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzkiIGN5PSI1MCIgcj0iMS41IiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNTIiIHI9IjEuNSIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjUyIiByPSIxLjUiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+", "Tiramisu": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTYgNDYgTDYyIDI4IEw4MCA0MiBMMzQgNjJaIiBmaWxsPSIjNWQzYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE2IDQ2IEwzNCA2MiBMMzQgODAgTDE2IDY0WiIgZmlsbD0iI2U4Y2M5OCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNCA2MiBMODAgNDIgTDgwIDYwIEwzNCA4MFoiIGZpbGw9IiNmM2RmYjgiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTcgNTVsMTcgMTQgNDYtMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ExNjYyZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Garlic Butter Prawns": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxlbGxpcHNlIGN4PSI0NCIgY3k9IjU0IiByeD0iMzQiIHJ5PSIyNiIgZmlsbD0iIzQ1NWE2NCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDQgNTQpIi8+PHBhdGggZD0iTTc0IDQwTDkyIDI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQ0IiBjeT0iNTQiIHJ4PSIyNiIgcnk9IjE5IiBmaWxsPSIjZmZlMDgyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0NCA1NCkiLz48cGF0aCBkPSJNNDYgNjAgUTIwIDY0IDI0IDQ2IFEzMCAzNCA0NCA0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDYgNjAgUTIwIDY0IDI0IDQ2IFEzMCAzNCA0NCA0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY4YTY1IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NiA2MCBsOSAtNSBsLTEgMTEgWiIgZmlsbD0iI2U2NGExOSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik02NiA3MCBRNDAgNzQgNDQgNTYgUTUwIDQ0IDY0IDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik02NiA3MCBRNDAgNzQgNDQgNTYgUTUwIDQ0IDY0IDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjhhNjUiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTY2IDcwIGw5IC01IGwtMSAxMSBaIiBmaWxsPSIjZTY0YTE5IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTYiIGN5PSI0MCIgcj0iNiIgZmlsbD0iI2ZmZmRlNyIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjUzIiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjMwIiBjeT0iNjciIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI1OSIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzMyIgY3k9IjQ2IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iNDQiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI2MSIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=", "Fried Calamari": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjU2IiByPSIxMiIgZmlsbD0iI2U5YTk0YyIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjU2IiByPSI1IiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iNDYiIHI9IjEyIiBmaWxsPSIjZTlhOTRjIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iNDYiIHI9IjUiIGZpbGw9IiNlZWYxZjQiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjYiIGN5PSI2MiIgcj0iMTIiIGZpbGw9IiNlOWE5NGMiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjYiIGN5PSI2MiIgcj0iNSIgZmlsbD0iI2VlZjFmNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjY4IiByPSIxMiIgZmlsbD0iI2U5YTk0YyIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjY4IiByPSI1IiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik02OCAzMGExNCAxNCAwIDAgMSAyMCAxNFoiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Crispy Tofu": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cmVjdCB4PSIyMCIgeT0iNTAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiNmNmI5NGEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTIgMzEuMCA2MS4wKSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iNjUiIHI9IjEuNSIgZmlsbD0iI2M3N2QxZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzNyIgY3k9IjY3IiByPSIxLjUiIGZpbGw9IiNjNzdkMWUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjciIGN5PSI1OSIgcj0iMS41IiBmaWxsPSIjYzc3ZDFlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iNjUiIHI9IjEuNSIgZmlsbD0iI2M3N2QxZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI1MCIgeT0iNTIiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiNmNmI5NGEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgxMCA2MS4wIDYzLjApIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI2MSIgcj0iMS41IiBmaWxsPSIjYzc3ZDFlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjciIHI9IjEuNSIgZmlsbD0iI2M3N2QxZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1OCIgY3k9IjY4IiByPSIxLjUiIGZpbGw9IiNjNzdkMWUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI2OSIgcj0iMS41IiBmaWxsPSIjYzc3ZDFlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxyZWN0IHg9IjM1IiB5PSIzMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iI2Y2Yjk0YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDYgNDYuMCA0MS4wKSIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNDAiIHI9IjEuNSIgZmlsbD0iI2M3N2QxZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjM3IiByPSIxLjUiIGZpbGw9IiNjNzdkMWUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTEiIGN5PSI0MCIgcj0iMS41IiBmaWxsPSIjYzc3ZDFlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQyIiBjeT0iMzkiIHI9IjEuNSIgZmlsbD0iI2M3N2QxZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=", "Fish Amok": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxwYXRoIGQ9Ik0xMiA0NkwzMCAzNEg2Nkw4NCA0Nkw3MiA3NkgyNFoiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTIgNDZMNDggNThMODQgNDZMNjYgMzRIMzBaIiBmaWxsPSIjZjRhNjJhIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTMyIDQ2cTEwLTkgMTggMHQxNi0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ4IDQwbDEwLTEyTTYwIDQ2bDEyLTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U1MzkzNSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzAgNThsNCAxNk02NiA1OGwtNCAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Crispy Chicken Wings": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMjAgMzQgNDYpIj48cGF0aCBkPSJNMTYgNDZRMjAgMjggMzggMzZRNTQgNDQgNTAgNTJRMzQgNjAgMTYgNDZaIiBmaWxsPSIjZTA4YTJlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTMiIGN5PSI1MyIgcj0iNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMTUgNTQgNjYpIj48cGF0aCBkPSJNMzYgNjZRNDAgNDggNTggNTZRNzQgNjQgNzAgNzJRNTQgODAgMzYgNjZaIiBmaWxsPSIjZTA4YTJlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNzMiIGN5PSI3MyIgcj0iNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+PGcgdHJhbnNmb3JtPSJyb3RhdGUoNDAgNjIgNDIpIj48cGF0aCBkPSJNNDQgNDJRNDggMjQgNjYgMzJRODIgNDAgNzggNDhRNjIgNTYgNDQgNDJaIiBmaWxsPSIjZTA4YTJlIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iODEiIGN5PSI0OSIgcj0iNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+PC9zdmc+", "BBQ Pork Ribs": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cmVjdCB4PSIyNiIgeT0iMjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2ZmZjNlMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDI1IDMwLjAgNTAuMCkiLz48cmVjdCB4PSI0NCIgeT0iMjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2ZmZjNlMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDI1IDQ4LjAgNTAuMCkiLz48cmVjdCB4PSI2MiIgeT0iMjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjU2IiByeD0iNCIgZmlsbD0iI2ZmZjNlMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDI1IDY2LjAgNTAuMCkiLz48cmVjdCB4PSIxOCIgeT0iMzgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIyOCIgcng9IjEwIiBmaWxsPSIjOWMzZDFmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTggNDkuMCA1Mi4wKSIvPjxwYXRoIGQ9Ik0zMiA0NGwtNCAyME00OCA0MmwtNCAyME02NCA0MGwtNCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWExZjBkIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Seafood Fried Rice": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTggNjJRMjggMzAgNDggMzBRNzAgMzAgODAgNjJRNDggNzYgMTggNjJaIiBmaWxsPSIjZmZlMDhhIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUyIDU2IFEyNiA2MCAzMCA0MiBRMzYgMzAgNTAgMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUyIDU2IFEyNiA2MCAzMCA0MiBRMzYgMzAgNTAgMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOGE2NSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTIgNTYgbDkgLTUgbC0xIDExIFoiIGZpbGw9IiNlNjRhMTkiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjQ4IiByPSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iNjIiIHI9IjciIGZpbGw9IiM4ZDZlOTkiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjMiIGN5PSI1NCIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI3MSIgY3k9IjU3IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNjIiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjUiIGN5PSI2MCIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjQ3IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDkiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDciIGN5PSI2MSIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjU4IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjwvc3ZnPg==", "Greek Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iIzhiYzM0YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiMxZTYzYjUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyOCIgY3k9IjQyIiByPSI5IiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNDQiIHI9IjkiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMzgiIHk9IjI4IiB3aWR0aD0iMjAiIGhlaWdodD0iMTgiIHJ4PSIzIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoOCA0OC4wIDM3LjApIi8+PGNpcmNsZSBjeD0iNTgiIGN5PSIzNiIgcj0iNSIgZmlsbD0iIzRhMjM1YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjMwIiByPSI1IiBmaWxsPSIjNGEyMzVhIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNTAiIHI9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "Salmon Poke Bowl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiMyNjMyMzgiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIyMiIgeT0iMzgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiNmZjdmNTAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSg4IDI4LjAgNDQuMCkiLz48cmVjdCB4PSIzNCIgeT0iNDYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiNmZjdmNTAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTIgNDAuMCA1Mi4wKSIvPjxyZWN0IHg9IjMyIiB5PSIzMiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iI2ZmN2Y1MCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDM4LjAgMzguMCkiLz48ZWxsaXBzZSBjeD0iNjIiIGN5PSI0MCIgcng9IjEyIiByeT0iNiIgZmlsbD0iI2RjZTc3NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDMwIDYyIDQwKSIvPjxlbGxpcHNlIGN4PSI2NCIgY3k9IjUwIiByeD0iMTIiIHJ5PSI1IiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDY0IDUwKSIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iMzciIHI9IjciIGZpbGw9IiMyZTRiMmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSI1NSIgcj0iMiIgZmlsbD0iI2ZiOGMwMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjQ4IiByPSIyIiBmaWxsPSIjZmI4YzAwIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQyIiBjeT0iNTAiIHI9IjIiIGZpbGw9IiNmYjhjMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTciIGN5PSI1MyIgcj0iMiIgZmlsbD0iI2ZiOGMwMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjQ4IiByPSIyIiBmaWxsPSIjZmI4YzAwIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTUiIHI9IjIiIGZpbGw9IiNmYjhjMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDgiIGN5PSI1NCIgcj0iMiIgZmlsbD0iI2ZiOGMwMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=", "Thai Papaya Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTggNjhxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3YjI2NyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjMgNjFxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M1ZDk2YiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjggNTRxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3YjI2NyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzMgNjhxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M1ZDk2YiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzggNjFxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3YjI2NyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDMgNTRxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M1ZDk2YiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDggNjhxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3YjI2NyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTMgNjFxMTgtMjIgNDAtMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M1ZDk2YiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjQ4IiByPSI4IiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNjYiIHI9IjgiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTU0IDM2cTE0LTIgMTYtMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U1MzkzNSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "New York Cheesecake": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTYgNDYgTDYyIDI4IEw4MCA0MiBMMzQgNjJaIiBmaWxsPSIjZDk5YTQ1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE2IDQ2IEwzNCA2MiBMMzQgODAgTDE2IDY0WiIgZmlsbD0iI2Y1ZDY3ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNCA2MiBMODAgNDIgTDgwIDYwIEwzNCA4MFoiIGZpbGw9IiNmZmU5YTgiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjQwIiByPSI4IiBmaWxsPSIjYzIxODViIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjYxIiBjeT0iMzgiIHI9IjYiIGZpbGw9IiNjMjE4NWIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "Creme Brulee": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxyZWN0IHg9IjE0IiB5PSI0OCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjI4IiByeD0iMTAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDQ4LjAgNjIuMCkiLz48ZWxsaXBzZSBjeD0iNDgiIGN5PSI0OCIgcng9IjM0IiByeT0iMTMiIGZpbGw9IiNmNmI3M2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDQ4IDQ4KSIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDQiIHI9IjMiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTEiIGN5PSI1MiIgcj0iMyIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIyOSIgY3k9IjQzIiByPSIzIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNDMiIHI9IjMiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI1MSIgcj0iMyIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIyOSIgY3k9IjUwIiByPSIzIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM5IiBjeT0iNDIiIHI9IjMiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzEiIGN5PSI0OCIgcj0iMyIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjQzIiByPSIzIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0yOCA1OHYxME00MCA2MXYxMU01NCA2MXYxMU02OCA1OHYxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjYyIiBjeT0iNDAiIHI9IjYiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "Coconut Pudding": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMjYgNjZMMzQgMzRRNDggMjYgNjIgMzRMNzAgNjZRNDggNzYgMjYgNjZaIiBmaWxsPSIjZmRmZGY4IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDIiIGN5PSI0NiIgcj0iMS41IiBmaWxsPSIjZjBjMjdiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQ3IiBjeT0iMzkiIHI9IjEuNSIgZmlsbD0iI2YwYzI3YiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjU3IiByPSIxLjUiIGZpbGw9IiNmMGMyN2IiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzNyIgcj0iMS41IiBmaWxsPSIjZjBjMjdiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM5IiBjeT0iNDIiIHI9IjEuNSIgZmlsbD0iI2YwYzI3YiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjUxIiByPSIxLjUiIGZpbGw9IiNmMGMyN2IiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDEiIGN5PSI0NyIgcj0iMS41IiBmaWxsPSIjZjBjMjdiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU1IiBjeT0iMzUiIHI9IjEuNSIgZmlsbD0iI2YwYzI3YiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjUwIiByPSIxLjUiIGZpbGw9IiNmMGMyN2IiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI0NyIgcj0iMS41IiBmaWxsPSIjZjBjMjdiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iNDAiIHI9IjE0IiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iNDAiIHI9IjkiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "French Fries": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxyZWN0IHg9IjI0IiB5PSIyMCIgd2lkdGg9IjgiIGhlaWdodD0iNDQiIHJ4PSIyIiBmaWxsPSIjZmZkNTRmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTEyIDI4LjAgNDIuMCkiLz48cmVjdCB4PSIzNCIgeT0iMTIiIHdpZHRoPSI4IiBoZWlnaHQ9IjQ0IiByeD0iMiIgZmlsbD0iI2ZmZDU0ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC01IDM4LjAgMzQuMCkiLz48cmVjdCB4PSI0NCIgeT0iMTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjQ0IiByeD0iMiIgZmlsbD0iI2ZmZDU0ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIgNDguMCAzOC4wKSIvPjxyZWN0IHg9IjUzIiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iNDQiIHJ4PSIyIiBmaWxsPSIjZmZkNTRmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoNiA1Ny4wIDMyLjApIi8+PHJlY3QgeD0iNjQiIHk9IjIwIiB3aWR0aD0iOCIgaGVpZ2h0PSI0NCIgcng9IjIiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgxNCA2OC4wIDQyLjApIi8+PHJlY3QgeD0iNDAiIHk9IjI0IiB3aWR0aD0iOCIgaGVpZ2h0PSI0NCIgcng9IjIiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtOCA0NC4wIDQ2LjApIi8+PHBhdGggZD0iTTIyIDQ0UTQ4IDU4IDc0IDQ0TDY2IDg2SDMwWiIgZmlsbD0iI2U1MzkzNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNjgiIHI9IjgiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+", "Mozzarella Sticks": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cmVjdCB4PSIxNiIgeT0iMzgiIHdpZHRoPSI0NiIgaGVpZ2h0PSIxNSIgcng9IjciIGZpbGw9IiNlOWEyM2IiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzUgMzkuMCA0NS41KSIvPjxyZWN0IHg9IjI4IiB5PSI1NiIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjE1IiByeD0iNyIgZmlsbD0iI2U5YTIzYiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0xNSA1MS4wIDYzLjUpIi8+PHBhdGggZD0iTTU2IDMwcTEwIDIgMTYtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmM2M0IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI3NCIgY3k9IjY2IiByeD0iMTIiIHJ5PSI4IiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA3NCA2NikiLz48L3N2Zz4=", "Vegetable Dumplings": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjU4IiByeD0iNDAiIHJ5PSIyNCIgZmlsbD0iI2M5OWE1YiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNTgpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNTYiIHJ4PSIzMyIgcnk9IjE4IiBmaWxsPSIjZThjNThiIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA1NikiLz48cGF0aCBkPSJNMTkgNTZRMzQgMjQgNDkgNTZRMzQgNjMgMTkgNTZaIiBmaWxsPSIjZTZmMmNmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI5IDQ0bDIgNk0zNyA0M2wxIDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDcgNTZRNjIgMjQgNzcgNTZRNjIgNjMgNDcgNTZaIiBmaWxsPSIjZTZmMmNmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTU3IDQ0bDIgNk02NSA0M2wxIDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzMgNzBRNDggMzggNjMgNzBRNDggNzcgMzMgNzBaIiBmaWxsPSIjZTZmMmNmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQzIDU4bDIgNk01MSA1N2wxIDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Chicken Katsu Rice": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTAgNjIgUTE0IDM2IDI4IDM4IFE0NCAzNiA0NiA2MiBRMjggNzAgMTAgNjJaIiBmaWxsPSIjZmZmZGY1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHJlY3QgeD0iNDYiIHk9IjM2IiB3aWR0aD0iMTIiIGhlaWdodD0iMzYiIHJ4PSI1IiBmaWxsPSIjZDg5MTJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMjAgNTIuMCA1NC4wKSIvPjxyZWN0IHg9IjQ5IiB5PSI0MCIgd2lkdGg9IjUiIGhlaWdodD0iMjciIHJ4PSIyIiBmaWxsPSIjZmZmMGNmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMjAgNTEuNSA1My41KSIvPjxyZWN0IHg9IjU5IiB5PSIzNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2Q4OTEyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDY1LjAgNTQuMCkiLz48cmVjdCB4PSI2MiIgeT0iNDAiIHdpZHRoPSI1IiBoZWlnaHQ9IjI3IiByeD0iMiIgZmlsbD0iI2ZmZjBjZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDIwIDY0LjUgNTMuNSkiLz48cmVjdCB4PSI3MiIgeT0iMzYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIzNiIgcng9IjUiIGZpbGw9IiNkODkxMmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCA3OC4wIDU0LjApIi8+PHJlY3QgeD0iNzUiIHk9IjQwIiB3aWR0aD0iNSIgaGVpZ2h0PSIyNyIgcng9IjIiIGZpbGw9IiNmZmYwY2YiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCA3Ny41IDUzLjUpIi8+PHBhdGggZD0iTTQyIDcycTE4IDggMzYtNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWQzYTIyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Pad Thai": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMjIgNDZxMTAtMTQgMTggMHQxNC0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNlODk1MmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI5IDUwcTEwLTE0IDE4IDB0MTQtMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg5NTJmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNiA0NnExMC0xNCAxOCAwdDE0LTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4OTUyZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDMgNTBxMTAtMTQgMTggMHQxNC0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNlODk1MmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUwIDQ2cTEwLTE0IDE4IDB0MTQtMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTg5NTJmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMiA0NnExMC0xNCAxOCAwdDE0LTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y2YjQ0YiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjkgNTBxMTAtMTQgMTggMHQxNC0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNmI0NGIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTM2IDQ2cTEwLTE0IDE4IDB0MTQtMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjZiNDRiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00MyA1MHExMC0xNCAxOCAwdDE0LTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y2YjQ0YiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTAgNDZxMTAtMTQgMTggMHQxNC0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNmI0NGIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTYwIDU4IFEzNCA2MiAzOCA0NCBRNDQgMzIgNTggNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTYwIDU4IFEzNCA2MiAzOCA0NCBRNDQgMzIgNTggNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOGE2NSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjAgNTggbDkgLTUgbC0xIDExIFoiIGZpbGw9IiNlNjRhMTkiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjYgNzBhMTMgMTMgMCAwIDAgMjAtMTJaIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI2NSIgcj0iMiIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0MyIgY3k9IjYwIiByPSIyIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iNTgiIHI9IjIiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSI2MSIgcj0iMiIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjYzIiByPSIyIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iNjEiIHI9IjIiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjIiIGN5PSI2NyIgcj0iMiIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjU4IiByPSIyIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNjciIHI9IjIiIGZpbGw9IiNhMTY2MmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU2IDQwTDg4IDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNhOTc0M2YiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTY2IDQyTDkyIDE4IiBmaWxsPSJub25lIiBzdHJva2U9IiNhOTc0M2YiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+", "Sweet and Sour Chicken": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2U2NGExOSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiNmOWE4MjUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjQwIiByPSI5IiBmaWxsPSIjZjA4YzNhIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iNDAiIHI9IjkiIGZpbGw9IiNmMDhjM2EiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjgiIGN5PSI0MCIgcj0iOSIgZmlsbD0iI2YwOGMzYSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzYgNDRsMTItMTYgNiAxOFoiIGZpbGw9IiNmZmQ1NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSI1OCIgeT0iMjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyNSA2NC4wIDM0LjApIi8+PHJlY3QgeD0iMjAiIHk9IjMwIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyIiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDI1LjUgMzUuNSkiLz48L3N2Zz4=", "Asian Sesame Chicken Bowl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiM2YTFiOWEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjQyIiByPSI5IiBmaWxsPSIjYjg2YjI1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iMzYiIHI9IjkiIGZpbGw9IiNiODZiMjUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNDYiIGN5PSI1MCIgcj0iOSIgZmlsbD0iI2I4NmIyNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48ZWxsaXBzZSBjeD0iNjYiIGN5PSI0MiIgcng9IjgiIHJ5PSIxMSIgZmlsbD0iIzM4OGUzYyIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDMwIDY2IDQyKSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iNDgiIHI9IjYiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNDYiIGN5PSIzNCIgcj0iMS4zIiBmaWxsPSIjZmZmOGQ2IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQxIiBjeT0iNDgiIHI9IjEuMyIgZmlsbD0iI2ZmZjhkNiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjMzIiByPSIxLjMiIGZpbGw9IiNmZmY4ZDYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSI0NyIgcj0iMS4zIiBmaWxsPSIjZmZmOGQ2IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iNDgiIHI9IjEuMyIgZmlsbD0iI2ZmZjhkNiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1NCIgY3k9IjQxIiByPSIxLjMiIGZpbGw9IiNmZmY4ZDYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDgiIGN5PSIzOCIgcj0iMS4zIiBmaWxsPSIjZmZmOGQ2IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI5IiBjeT0iNDkiIHI9IjEuMyIgZmlsbD0iI2ZmZjhkNiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0MyIgY3k9IjQzIiByPSIxLjMiIGZpbGw9IiNmZmY4ZDYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSI0MCIgcj0iMS4zIiBmaWxsPSIjZmZmOGQ2IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjUxIiBjeT0iNDQiIHI9IjEuMyIgZmlsbD0iI2ZmZjhkNiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=", "Garden Quinoa Bowl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2U4ZDNhMiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiM4ZDZlNjMiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjQ4IiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjcxIiBjeT0iNDciIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI0OCIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1OSIgY3k9IjQzIiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjMzIiBjeT0iNTIiIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTQiIGN5PSI0NyIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjQ5IiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iNDIiIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjgiIGN5PSI0NyIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjQyIiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI3IiBjeT0iNDgiIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNzMiIGN5PSI1MSIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjQwIiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNDYiIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2OSIgY3k9IjQ5IiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjYzIiBjeT0iNDIiIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNjEiIGN5PSI0MCIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1NSIgY3k9IjQxIiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iNDAiIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSI0MyIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjQwIiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjcxIiBjeT0iNDciIHI9IjIiIGZpbGw9IiNiODk0NTUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDIiIGN5PSI0NyIgcj0iMiIgZmlsbD0iI2I4OTQ1NSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1OSIgY3k9IjQzIiByPSIyIiBmaWxsPSIjYjg5NDU1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMzYiIHI9IjgiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNTYiIHk9IjI4IiB3aWR0aD0iOCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNmYjhjMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgzMCA2MC4wIDQwLjApIi8+PGVsbGlwc2UgY3g9IjQyIiBjeT0iMzQiIHJ4PSIxMSIgcnk9IjYiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtNTAgNDIgMzQpIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iNDQiIHJ4PSIxMSIgcnk9IjYiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCA3MCA0NCkiLz48L3N2Zz4=", "Shrimp Avocado Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48ZWxsaXBzZSBjeD0iMjQiIGN5PSI2MCIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0yMCAyNCA2MCkiLz48ZWxsaXBzZSBjeD0iNzAiIGN5PSI2OCIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDEwIDcwIDY4KSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQyIiByeD0iMTEiIHJ5PSI2IiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoNzAgNDggNDIpIi8+PGVsbGlwc2UgY3g9IjY0IiBjeT0iNTAiIHJ4PSIxMiIgcnk9IjE5IiBmaWxsPSIjMzg4ZTNjIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMzUgNjQgNTApIi8+PGVsbGlwc2UgY3g9IjY0IiBjeT0iNTAiIHJ4PSI4IiByeT0iMTUiIGZpbGw9IiNkY2U3NzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgzNSA2NCA1MCkiLz48Y2lyY2xlIGN4PSI2MyIgY3k9IjUzIiByPSI1IiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik00NCA2MiBRMTggNjYgMjIgNDggUTI4IDM2IDQyIDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NCA2MiBRMTggNjYgMjIgNDggUTI4IDM2IDQyIDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjhhNjUiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ0IDYyIGw5IC01IGwtMSAxMSBaIiBmaWxsPSIjZTY0YTE5IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTU2IDc4IFEzMCA4MiAzNCA2NCBRNDAgNTIgNTQgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTU2IDc4IFEzMCA4MiAzNCA2NCBRNDAgNTIgNTQgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOGE2NSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTYgNzggbDkgLTUgbC0xIDExIFoiIGZpbGw9IiNlNjRhMTkiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Brownie with Ice Cream": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cmVjdCB4PSIxNiIgeT0iNDgiIHdpZHRoPSIzOCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiM1ZDNhMjIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDM1LjAgNjAuMCkiLz48cGF0aCBkPSJNMTYgNTRxMTkgOCAzOCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI0OCIgcj0iMTciIGZpbGw9IiNmZmYzZDYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTQ4IDQwcTE0LTQgMTYgNnQxMiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM1ZDNhMjIiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+", "Banana Fritters": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTggNDZxMjAgMTYgNDItOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTggNDZxMjAgMTYgNDItOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTNhMDJmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNCA2MnEyMCAxNiA0Mi04IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNCA2MnEyMCAxNiA0Mi04IiBmaWxsPSJub25lIiBzdHJva2U9IiNlM2EwMmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTM0IDc2cTIwIDE2IDQyLTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTM0IDc2cTIwIDE2IDQyLTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzYTAyZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjYgNDRsMTIgOE00MiA2MmwxMiAyTTUyIDcybDEyLTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZGY4MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "Vanilla Ice Cream": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxwYXRoIGQ9Ik0zMCA0OEw0OCA5MEw2NiA0OFoiIGZpbGw9IiNkOTljNTIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzYgNTZsMjIgMTRNNjAgNTRMNDIgNzYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjQwIiByPSIyMSIgZmlsbD0iI2ZmZjFjOSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjIwIiByPSIxMiIgZmlsbD0iI2ZmZjFjOSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjM0IiByPSIxIiBmaWxsPSIjNWQzYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iNDIiIHI9IjEiIGZpbGw9IiM1ZDNhMjIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTYiIGN5PSIzNyIgcj0iMSIgZmlsbD0iIzVkM2EyMiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjM4IiByPSIxIiBmaWxsPSIjNWQzYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iMzciIHI9IjEiIGZpbGw9IiM1ZDNhMjIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzNCIgcj0iMSIgZmlsbD0iIzVkM2EyMiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1NSIgY3k9IjQwIiByPSIxIiBmaWxsPSIjNWQzYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU3IiBjeT0iNDUiIHI9IjEiIGZpbGw9IiM1ZDNhMjIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+", "Chicken Nuggets": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMTUgNTZxLTItMTQgMTQtMTJxMTgtMiAxNCAxM3EtMyAxMy0xNyAxMHEtMTIgMS0xMS0xMVoiIGZpbGw9IiNlNmEyM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjUzIiByPSIxLjUiIGZpbGw9IiNiOTczMWQiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSI2MCIgcj0iMS41IiBmaWxsPSIjYjk3MzFkIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjMzIiBjeT0iNTMiIHI9IjEuNSIgZmlsbD0iI2I5NzMxZCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNMzcgNDRxLTItMTQgMTQtMTJxMTgtMiAxNCAxM3EtMyAxMy0xNyAxMHEtMTIgMS0xMS0xMVoiIGZpbGw9IiNlNmEyM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI1MSIgY3k9IjQzIiByPSIxLjUiIGZpbGw9IiNiOTczMWQiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI0OSIgcj0iMS41IiBmaWxsPSIjYjk3MzFkIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQ3IiBjeT0iNDYiIHI9IjEuNSIgZmlsbD0iI2I5NzMxZCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNDMgNjhxLTItMTQgMTQtMTJxMTgtMiAxNCAxM3EtMyAxMy0xNyAxMHEtMTIgMS0xMS0xMVoiIGZpbGw9IiNlNmEyM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI1OCIgY3k9IjYzIiByPSIxLjUiIGZpbGw9IiNiOTczMWQiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTciIGN5PSI3MyIgcj0iMS41IiBmaWxsPSIjYjk3MzFkIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU4IiBjeT0iNjciIHI9IjEuNSIgZmlsbD0iI2I5NzMxZCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48ZWxsaXBzZSBjeD0iNzYiIGN5PSI1MiIgcng9IjExIiByeT0iOCIgZmlsbD0iI2U1MzkzNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNzYgNTIpIi8+PC9zdmc+", "Fish Cakes": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSI1NCIgcng9IjE3IiByeT0iMTEiIGZpbGw9IiNjOTgyMzIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDMyIDU0KSIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iNTIiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMjciIGN5PSI1MyIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjU2IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iNDkiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iNTIiIHJ4PSIxNyIgcnk9IjExIiBmaWxsPSIjYzk4MjMyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA2MiA1MikiLz48Y2lyY2xlIGN4PSI3MSIgY3k9IjQ5IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU1IiBjeT0iNTAiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNjciIGN5PSI1MSIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjQ5IiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxlbGxpcHNlIGN4PSI0NiIgY3k9IjY5IiByeD0iMTciIHJ5PSIxMSIgZmlsbD0iI2M5ODIzMiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDYgNjkpIi8+PGNpcmNsZSBjeD0iMzkiIGN5PSI3MCIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjczIiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU1IiBjeT0iNjciIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNTMiIGN5PSI2NiIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNNTggMzBxMTYtMTAgMjYgMnEtMTIgMTItMjYtMmwtOS03djE0WiIgZmlsbD0iIzY0YjVmNiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Cambodian Fried Spring Rolls": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cmVjdCB4PSIxNCIgeT0iNDIiIHdpZHRoPSI1NCIgaGVpZ2h0PSIxNCIgcng9IjciIGZpbGw9IiNkZDlhMzMiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjAgNDEuMCA0OS4wKSIvPjxwYXRoIGQ9Ik0yNCA0NWw2IDlNNTQgNDVsNiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHJlY3QgeD0iMjIiIHk9IjU2IiB3aWR0aD0iNTQiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjZGQ5YTMzIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDQ5LjAgNjMuMCkiLz48cGF0aCBkPSJNMzIgNTlsNiA5TTYyIDU5bDYgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjMyIiB5PSI2OCIgd2lkdGg9IjU0IiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI2RkOWEzMyIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0yMCA1OS4wIDc1LjApIi8+PHBhdGggZD0iTTQyIDcxbDYgOU03MiA3MWw2IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI3NiIgY3k9IjcwIiByPSIxMSIgZmlsbD0iI2ZmY2M4MCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjcwIiByPSIxLjUiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iODEiIGN5PSI2OCIgcj0iMS41IiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjgxIiBjeT0iNjkiIHI9IjEuNSIgZmlsbD0iI2U1MzkzNSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI4MSIgY3k9IjY4IiByPSIxLjUiIGZpbGw9IiNlNTM5MzUiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMjgiIHJ4PSIxMSIgcnk9IjYiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgNzAgMjgpIi8+PC9zdmc+", "Grilled Chicken Steak": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48cGF0aCBkPSJNMjIgNTZRMjIgMzQgNDYgMzhRNzYgMzAgNzYgNTJRODAgNzIgNTQgNzBRMjYgNzYgMjIgNTZaIiBmaWxsPSIjYzc3YjMwIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTMyIDQ2bDE4IDIwTTQ2IDQwbDIwIDI0TTYyIDQwbDEwIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNzQiIGN5PSI3MiIgcj0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI4NCIgY3k9IjY2IiByPSI2IiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xMCAzMEwyNiA0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTk3NDNmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Beef Noodle Soup": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZmZjNjOSIvPjxwYXRoIGQ9Ik0zNiAzMHEtNi03IDAtMTRNNTAgMjhxLTYtNyAwLTE0TTY0IDMwcS02LTcgMC0xNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGE5YWE4IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2Q5YTI1ZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiNiNzFjMWMiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjIgNDZxMTAtMTQgMTggMHQxNC0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYwYjMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI5IDUwcTEwLTE0IDE4IDB0MTQtMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmMGIzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNiA0NnExMC0xNCAxOCAwdDE0LTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjBiMyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDMgNTBxMTAtMTQgMTggMHQxNC0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYwYjMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUwIDQ2cTEwLTE0IDE4IDB0MTQtMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmMGIzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxlbGxpcHNlIGN4PSIzNCIgY3k9IjQ2IiByeD0iMTEiIHJ5PSI2IiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDM0IDQ2KSIvPjxlbGxpcHNlIGN4PSI2MiIgY3k9IjUwIiByeD0iMTEiIHJ5PSI2IiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTUgNjIgNTApIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSI0OCIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2MyIgY3k9IjQyIiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjQ3IiBjeT0iNDMiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNDgiIGN5PSI0MCIgcj0iMiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI1OCIgY3k9IjQzIiByPSIyIiBmaWxsPSIjN2NiMzQyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjU5IiBjeT0iNDkiIHI9IjIiIGZpbGw9IiM3Y2IzNDIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+", "Stir-Fried Beef with Vegetables": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2VjZTVmNyIvPjxwYXRoIGQ9Ik03MCA0OEw5NCAzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMCA1MFExNiA4MiA0NCA4MlE3MiA4MiA3OCA1MFoiIGZpbGw9IiMzNzQ3NGYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNDQiIGN5PSI1MCIgcng9IjM0IiByeT0iMTEiIGZpbGw9IiM1NDZlN2EiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDQ0IDUwKSIvPjxyZWN0IHg9IjIyIiB5PSIzMiIgd2lkdGg9IjE0IiBoZWlnaHQ9IjExIiByeD0iMyIgZmlsbD0iI2ExNjYyZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0yMCAyOS4wIDM3LjUpIi8+PHJlY3QgeD0iNDgiIHk9IjMyIiB3aWR0aD0iMTQiIGhlaWdodD0iMTEiIHJ4PSIzIiBmaWxsPSIjYTE2NjJmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTUgNTUuMCAzNy41KSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMzYiIHI9IjgiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI0MiIgcj0iNyIgZmlsbD0iIzM4OGUzYyIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAgNDhsMTQgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTUzOTM1IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjM2IiB5PSIxOCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjYiIHJ4PSIzIiBmaWxsPSIjZmI4YzAwIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMzUgNDMuMCAyMS4wKSIvPjwvc3ZnPg==", "Tofu Vegetable Bowl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZkZThkNyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2YxZTdjNiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiM1NThiMmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIyNCIgeT0iMzYiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxMyIgcng9IjIiIGZpbGw9IiNmZmY2YzkiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgMzAuNSA0Mi41KSIvPjxyZWN0IHg9IjQ2IiB5PSIzMiIgd2lkdGg9IjEzIiBoZWlnaHQ9IjEzIiByeD0iMiIgZmlsbD0iI2ZmZjZjOSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDEyIDUyLjUgMzguNSkiLz48Y2lyY2xlIGN4PSI2NiIgY3k9IjQwIiByPSI5IiBmaWxsPSIjMzg4ZTNjIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNTAiIHI9IjYiIGZpbGw9IiNmYjhjMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNTgiIGN5PSI1MiIgcj0iNiIgZmlsbD0iI2ZiOGMwMCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNjggNDh2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2NiMzQyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Fresh Mango Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UzZjJlMSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjQ4IiByeD0iMzQiIHJ5PSIxMyIgZmlsbD0iI2FlZDU4MSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNDgpIi8+PHBhdGggZD0iTTE0IDQ4IFExOCA4MCA0OCA4MCBRNzggODAgODIgNDggUTY2IDY2IDQ4IDYxIFEzMCA2NiAxNCA0OFoiIGZpbGw9IiMyNmE2OWEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIyNCIgeT0iMzYiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxMyIgcng9IjMiIGZpbGw9IiNmZmIzMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgyMCAzMC41IDQyLjUpIi8+PHJlY3QgeD0iNDAiIHk9IjQyIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiIHJ4PSIzIiBmaWxsPSIjZmZiMzAwIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDQ2LjUgNDguNSkiLz48cmVjdCB4PSI1MiIgeT0iMzAiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxMyIgcng9IjMiIGZpbGw9IiNmZmIzMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgzMCA1OC41IDM2LjUpIi8+PHJlY3QgeD0iNjIiIHk9IjQyIiB3aWR0aD0iMTMiIGhlaWdodD0iMTMiIHJ4PSIzIiBmaWxsPSIjZmZiMzAwIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoNSA2OC41IDQ4LjUpIi8+PGVsbGlwc2UgY3g9IjM4IiBjeT0iMzIiIHJ4PSIxMCIgcnk9IjUiIGZpbGw9IiM4ZTI0YWEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzAgMzggMzIpIi8+PGVsbGlwc2UgY3g9IjY2IiBjeT0iMzAiIHJ4PSIxMSIgcnk9IjYiIGZpbGw9IiMzODhlM2MiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtNDAgNjYgMzApIi8+PC9zdmc+", "Spicy Seafood Salad": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2UxZWVmYSIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYyIiByeD0iNDAiIHJ5PSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjIpIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjIiIHJ4PSIzMCIgcnk9IjEzIiBmaWxsPSIjZWVmMWY0IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoMCA0OCA2MikiLz48ZWxsaXBzZSBjeD0iMjQiIGN5PSI2MiIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKC0zMCAyNCA2MikiLz48ZWxsaXBzZSBjeD0iNzIiIGN5PSI2NCIgcng9IjExIiByeT0iNiIgZmlsbD0iIzdjYjM0MiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDMwIDcyIDY0KSIvPjxwYXRoIGQ9Ik00OCA2MiBRMjIgNjYgMjYgNDggUTMyIDM2IDQ2IDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OCA2MiBRMjIgNjYgMjYgNDggUTMyIDM2IDQ2IDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjhhNjUiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ4IDYyIGw5IC01IGwtMSAxMSBaIiBmaWxsPSIjZTY0YTE5IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI1MiIgcj0iMTEiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI1MiIgcj0iNSIgZmlsbD0iI2VlZjFmNCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNDQgNzBxMTQgMTIgMjYtMnEtMTItOC0yNiAyWiIgZmlsbD0iIzU0NmU3YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00MCAzNnEyMiA2IDM0LTE4IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNTM5MzUiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTc0IDE4bDQtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzg4ZTNjIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "Fresh Fruit Platter": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2Ij48cmVjdCB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHJ4PSIyMiIgZmlsbD0iI2ZiZTRlYyIvPjxlbGxpcHNlIGN4PSI0OCIgY3k9IjYwIiByeD0iNDIiIHJ5PSIyNCIgZmlsbD0iI2Q3YTg2ZSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNDggNjApIi8+PHBhdGggZD0iTTEyIDUyYTIwIDIwIDAgMCAwIDM4LTRaIiBmaWxsPSIjZTUzOTM1IiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI0NiIgcj0iMTQiIGZpbGw9IiNmYjhjMDAiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI0NiIgcj0iOSIgZmlsbD0iI2ZmY2M4MCIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjY4IiByPSIxMSIgZmlsbD0iIzhiYzM0YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjY4IiByPSIzIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNTkiIHI9IjUiIGZpbGw9IiM2YTFiOWEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNzgiIGN5PSI3MCIgcj0iNSIgZmlsbD0iIzZhMWI5YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2MyIgY3k9IjYxIiByPSI1IiBmaWxsPSIjNmExYjlhIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjY5IiBjeT0iNTkiIHI9IjUiIGZpbGw9IiM2YTFiOWEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNjMiIGN5PSI3MyIgcj0iNSIgZmlsbD0iIzZhMWI5YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSI2NiIgY3k9IjcyIiByPSI1IiBmaWxsPSIjNmExYjlhIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjczIiBjeT0iNjIiIHI9IjUiIGZpbGw9IiM2YTFiOWEiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iNjUiIGN5PSI2NCIgcj0iNSIgZmlsbD0iIzZhMWI5YSIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzMyIgY3k9IjU0IiByPSIxIiBmaWxsPSIjM2IyYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM3IiBjeT0iNTMiIHI9IjEiIGZpbGw9IiMzYjJhMjIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzUiIGN5PSI1MiIgcj0iMSIgZmlsbD0iIzNiMmEyMiIgc3Ryb2tlPSIjM2IyYTIyIiBzdHJva2Utd2lkdGg9IjEiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjUxIiByPSIxIiBmaWxsPSIjM2IyYTIyIiBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iMSIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iNTciIHI9IjEiIGZpbGw9IiMzYjJhMjIiIHN0cm9rZT0iIzNiMmEyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+"};
 // [category, price in USD, names] - edit your menu and prices here
-const GROUPS = [
- ["Starters",4.5,"Chicken Satay|Fried Calamari|Crispy Tofu|Crispy Chicken Wings|French Fries|Mozzarella Sticks|Vegetable Dumplings|Chicken Nuggets|Fish Cakes|Cambodian Fried Spring Rolls"],
- ["Mains",8.5,"Shrimp Tempura|Beef Lok Lak|Grilled Salmon|Garlic Butter Prawns|Fish Amok|BBQ Pork Ribs|Pad Thai|Sweet and Sour Chicken|Grilled Chicken Steak|Beef Noodle Soup|Stir-Fried Beef with Vegetables"],
- ["Rice & bowls",6.5,"Chicken Teriyaki Rice|Chicken Avocado Bowl|Seafood Fried Rice|Salmon Poke Bowl|Chicken Katsu Rice|Asian Sesame Chicken Bowl|Garden Quinoa Bowl|Tofu Vegetable Bowl"],
- ["Salads",5.5,"Caesar Salad|Grilled Beef Salad|Greek Salad|Thai Papaya Salad|Shrimp Avocado Salad|Fresh Mango Salad|Spicy Seafood Salad"],
- ["Desserts",3.5,"Chocolate Lava Cake|Mango Sticky Rice|Tiramisu|New York Cheesecake|Creme Brulee|Coconut Pudding|Brownie with Ice Cream|Banana Fritters|Vanilla Ice Cream|Fresh Fruit Platter"]
-];
-const DEFAULT_MENU = GROUPS.flatMap(([cat,price,names]) => names.split("|").map(name => ({name,cat,price})));
 const FALLBACK_ICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiNGRjgxMTUiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE2IiByPSIzLjUiIGZpbGw9IiNGRkZDRjQiLz48cGF0aCBkPSJNMTMgNDBhMTkgMTkgMCAwIDEgMzggMFoiIGZpbGw9IiNGRkZDRjQiLz48cmVjdCB4PSIxMCIgeT0iNDMiIHdpZHRoPSI0NCIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PHBhdGggZD0iTTI4IDM2cTQgMyA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI5MjQyMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=";
 const STORE_MENU = "ro_menu_v1";
 const STORE_ORDERS = "ro_orders_v1";
@@ -729,7 +23,6 @@ const STORE_ADMIN = "ro_admin_v1";
 const STORE_ADMIN_AVATAR = "ro_admin_avatar_v1";
 const STORE_PROFILES = "ro_profiles_v1";
 const STORE_SETTINGS = "ro_settings_v1";
-const ADMIN_CREDS = {username:"admin", password:"admin123"};
 const STATUSES = ["Pending","Preparing","Ready","Out for Delivery","Delivered","Served","Cancelled"];
 const DEFAULT_SETTINGS = {shopName:"Tasty Bites",adminName:"Admin",shopAddress:"#123, Phnom Penh, Cambodia",deliveryFee:1,phone:"",openTime:"",closeTime:""};
 
@@ -749,7 +42,7 @@ function renderCourierLocation(order){
   if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) return "";
   const destination = `${location.latitude},${location.longitude}`;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination)}`;
-  const updated = Number.isFinite(location.updatedAt) ? new Date(location.updatedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "";
+  const updated = Number.isFinite(location.updatedAt) ? formatTime(location.updatedAt) : "";
   return `<p class="location-status"><b>Courier location:</b> <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">View live location</a>${updated ? ` &bull; Updated ${esc(updated)}` : ""}</p>`;
 }
 function orderMapLink(order){
@@ -757,8 +50,20 @@ function orderMapLink(order){
   const destination = getOrderDestination(order);
   return destination ? `<a href="${esc(mapsDirectionsUrl(destination))}" target="_blank" rel="noopener noreferrer">Open route</a>` : "";
 }
-const readStore = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
-const writeStore = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const writeStore = (k, v, persist=true) => {
+  try {
+    if (k === STORE_MENU) MenuService.saveMenu(v);
+    else localStorage.setItem(k, JSON.stringify(v));
+  } catch (error) {
+    if (k === STORE_ORDERS) toast("Could not cache orders in this browser.");
+  }
+  if (k === STORE_ORDERS && persist && authState.isAdmin && AuthService.hasSession()){
+    OrderApi.save(v).catch(error => {
+      console.error("Could not save shared orders:", error);
+      toast(`Could not save order changes: ${error.message}`);
+    });
+  }
+};
 const dishIcon = name => ICONS[name] || FALLBACK_ICON;
 function normalizeShopSettings(value){
   const saved = value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -773,7 +78,7 @@ function normalizeShopSettings(value){
     closeTime:typeof saved.closeTime === "string" ? saved.closeTime : ""
   };
 }
-let shopSettings = normalizeShopSettings(readStore(STORE_SETTINGS, DEFAULT_SETTINGS));
+let shopSettings = normalizeShopSettings(RestaurantService.getSettings(DEFAULT_SETTINGS));
 const deliveryFeeForNewOrder = () => shopSettings.deliveryFee;
 function mapSearchUrl(address){
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
@@ -822,7 +127,7 @@ function saveShopSettings(form){
   if (!Number.isFinite(fee) || fee < 0){ toast("Enter a valid delivery fee."); return; }
   if (!!openTime !== !!closeTime){ toast("Enter both opening and closing times, or leave both blank."); return; }
   try {
-    localStorage.setItem(STORE_SETTINGS, JSON.stringify(next));
+    RestaurantService.saveSettings(next);
   } catch {
     toast("Could not save settings. Check browser storage and try again.");
     return;
@@ -852,22 +157,23 @@ const matchesUser = (o, user) => {
   return (o.owner && String(o.owner).toLowerCase() === u) || String(o.customer).toLowerCase() === u;
 };
 
-let MENU = readStore(STORE_MENU, DEFAULT_MENU);
+let MENU = MenuService.getMenu();
 let orders = readStore(STORE_ORDERS, []);
-let currentUser = readStore(STORE_USER, null);
-let isAdmin = !!readStore(STORE_ADMIN, false);
+authState.currentUser = readStore(STORE_USER, null);
+authState.isAdmin = !!readStore(STORE_ADMIN, false) && AuthService.hasSession();
+if (!AuthService.hasSession()) localStorage.removeItem(STORE_ADMIN);
 let adminAvatar = readStore(STORE_ADMIN_AVATAR, "");
-if (currentUser && currentUser.role === "admin"){
-  isAdmin = true;
-  currentUser = null;
+if (authState.currentUser && authState.currentUser.role === "admin"){
+  authState.isAdmin = true;
+  authState.currentUser = null;
   localStorage.removeItem(STORE_USER);
   writeStore(STORE_ADMIN, true);
 }
-if (isAdmin && currentUser){
-  currentUser = null;
+if (authState.isAdmin && authState.currentUser){
+  authState.currentUser = null;
   localStorage.removeItem(STORE_USER);
 }
-let profiles = readStore(STORE_PROFILES, {});
+let profiles = UserService.getProfiles();
 let view = "home";
 let category = "All";
 let orderMode = "dinein";
@@ -877,7 +183,6 @@ let detailIdx = null;
 let detailQty = 1;
 let adminTab = "dashboard";
 const trackingWatches = new Map();
-const cart = new Map();
 
 function stopDeliveryTracking(orderId, quiet=false){
   const key = String(orderId);
@@ -914,7 +219,7 @@ function startDeliveryTracking(order){
         updatedAt:now
       };
       try {
-        localStorage.setItem(STORE_ORDERS, JSON.stringify(orders));
+        writeStore(STORE_ORDERS, orders);
       } catch {
         stopDeliveryTracking(orderId, true);
         toast("Could not share the delivery location. Browser storage may be full.");
@@ -943,15 +248,6 @@ function getOrderCustomerName(order){
   const key = String(order.owner || order.customer || "").toLowerCase();
   const profile = profiles[key] || {};
   return profile.displayName || order.customer || "Customer";
-}
-
-let toastTimer;
-function toast(msg){
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
 function productCardHTML(m, i){
@@ -1058,9 +354,9 @@ function renderCart(){
   </div>`;
 
   const fee = entries.length && orderMode === "delivery" ? deliveryFeeForNewOrder() : 0;
-  $("sumSub").textContent = "$" + sub.toFixed(2);
-  $("sumFee").textContent = "$" + fee.toFixed(2);
-  $("sumTotal").textContent = "$" + (sub + fee).toFixed(2);
+  $("sumSub").textContent = formatCurrency(sub);
+  $("sumFee").textContent = formatCurrency(fee);
+  $("sumTotal").textContent = formatCurrency(sub + fee);
   $("continueToPaymentBtn").disabled = !entries.length;
   $("placeOrderBtn").disabled = !entries.length;
 
@@ -1072,9 +368,9 @@ function renderCart(){
   $("coTable").required = orderMode === "dinein";
   $("coAddress").required = orderMode === "delivery";
 
-  if (currentUser){
-    const prof = profiles[currentUser.username.toLowerCase()] || {};
-    if (!$("coName").value) $("coName").value = getUserDisplayName(currentUser);
+  if (authState.currentUser){
+    const prof = profiles[authState.currentUser.username.toLowerCase()] || {};
+    if (!$("coName").value) $("coName").value = getUserDisplayName(authState.currentUser);
     if (prof.table && !$("coTable").value) $("coTable").value = prof.table;
     if (prof.address && !$("coAddress").value) $("coAddress").value = prof.address;
   }
@@ -1083,9 +379,9 @@ function renderCart(){
 }
 
 function renderProfile(){
-  if (!currentUser) return;
-  const prof = profiles[currentUser.username.toLowerCase()] || {};
-  const displayName = getUserDisplayName(currentUser);
+  if (!authState.currentUser) return;
+  const prof = profiles[authState.currentUser.username.toLowerCase()] || {};
+  const displayName = getUserDisplayName(authState.currentUser);
   $("profileName").textContent = displayName;
   const profileImage = prof.avatar || "profile-avatar.png";
   $("profileAvatar").src = profileImage;
@@ -1096,7 +392,7 @@ function renderProfile(){
   $("profileAddress").value = prof.address || "";
   $("enableDeliveryAlerts").classList.toggle("hidden", !("Notification" in window) || Notification.permission !== "default");
 
-  const mine = orders.filter(o => matchesUser(o, currentUser));
+  const mine = orders.filter(o => matchesUser(o, authState.currentUser));
   const active = mine.filter(o => !["Cancelled","Served","Delivered"].includes(o.status)).length;
   const cancelled = mine.filter(o => o.status === "Cancelled").length;
   const spent = mine.filter(o => o.status !== "Cancelled").reduce((s, o) => s + Number(o.total || 0), 0);
@@ -1182,7 +478,7 @@ function getCustomersList(){
 }
 
 function renderAdmin(){
-  if (!isAdmin) return;
+  if (!authState.isAdmin) return;
   applyShopSettings();
   $("dishCatSelect").innerHTML = GROUPS.map(group =>
     `<option value="${esc(group[0])}">${esc(group[0])}</option>`).join("");
@@ -1257,17 +553,17 @@ function renderAdmin(){
 
 function updateUI(){
   applyShopSettings();
-  document.body.classList.toggle("admin-mode", isAdmin);
-  $("adminShell").classList.toggle("hidden", !isAdmin);
-  if (isAdmin){ renderAdmin(); return; }
-  const loggedIn = !!currentUser;
+  document.body.classList.toggle("admin-mode", authState.isAdmin);
+  $("adminShell").classList.toggle("hidden", !authState.isAdmin);
+  if (authState.isAdmin){ renderAdmin(); return; }
+  const loggedIn = !!authState.currentUser;
   if (!loggedIn && view === "profile") view = "home";
   $("loginBtn").classList.toggle("hidden", loggedIn);
   $("profileBtn").classList.toggle("hidden", !loggedIn);
   if (loggedIn){
-    const displayName = getUserDisplayName(currentUser);
+    const displayName = getUserDisplayName(authState.currentUser);
     $("userLabel").textContent = displayName;
-    const prof = profiles[currentUser.username.toLowerCase()] || {};
+    const prof = profiles[authState.currentUser.username.toLowerCase()] || {};
     $("userDot").src = prof.avatar || "profile-avatar.png";
   }
   ["Home","Menu","Cart","Profile","About","Contact"].forEach(v => {
@@ -1285,7 +581,7 @@ function updateUI(){
 }
 
 function go(nextView){
-  if (nextView === "profile" && !currentUser){ openLogin(); return; }
+  if (nextView === "profile" && !authState.currentUser){ openLogin(); return; }
   view = nextView;
   updateUI();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -1348,7 +644,7 @@ document.addEventListener("click", e => {
   const cancelOrderEl = e.target.closest("[data-cancel-order]");
   if (cancelOrderEl){
     const ord = orders.find(o => String(o.id) === String(cancelOrderEl.dataset.cancelOrder));
-    if (ord && currentUser && canCancelStatus(ord.status) && matchesUser(ord, currentUser)){
+    if (ord && authState.currentUser && canCancelStatus(ord.status) && matchesUser(ord, authState.currentUser)){
       ord.status = "Cancelled";
       writeStore(STORE_ORDERS, orders);
       updateUI();
@@ -1362,7 +658,7 @@ document.addEventListener("click", e => {
     const [oid, idxStr] = cancelItemEl.dataset.cancelItem.split(":");
     const ord = orders.find(o => String(o.id) === String(oid));
     const idx = +idxStr;
-    if (ord && currentUser && canCancelStatus(ord.status) && matchesUser(ord, currentUser)){
+    if (ord && authState.currentUser && canCancelStatus(ord.status) && matchesUser(ord, authState.currentUser)){
       if (ord.items.length <= 1){
         ord.status = "Cancelled";
       } else if (ord.items[idx]){
@@ -1379,13 +675,13 @@ document.addEventListener("click", e => {
 
 document.addEventListener("click", e => {
   const tabButton = e.target.closest("[data-atab]");
-  if (tabButton && isAdmin){
+  if (tabButton && authState.isAdmin){
     adminTab = tabButton.dataset.atab;
     renderAdmin();
     return;
   }
   const saveCustomerNameButton = e.target.closest("[data-save-customer-name]");
-  if (saveCustomerNameButton && isAdmin){
+  if (saveCustomerNameButton && authState.isAdmin){
     const row = saveCustomerNameButton.closest("tr");
     const nameInput = row && row.querySelector("[data-customer-name]");
     const customerKey = saveCustomerNameButton.dataset.saveCustomerName;
@@ -1396,7 +692,7 @@ document.addEventListener("click", e => {
       [customerKey]:{...(profiles[customerKey] || {}),displayName}
     };
     try {
-      localStorage.setItem(STORE_PROFILES, JSON.stringify(updatedProfiles));
+      UserService.saveProfiles(updatedProfiles);
     } catch {
       toast("Could not save the customer name. Check browser storage and try again.");
       return;
@@ -1407,18 +703,18 @@ document.addEventListener("click", e => {
     return;
   }
   const trackOrderButton = e.target.closest("[data-track-order]");
-  if (trackOrderButton && isAdmin){
+  if (trackOrderButton && authState.isAdmin){
     const order = orders.find(item => String(item.id) === trackOrderButton.dataset.trackOrder);
     if (order && order.mode === "delivery" && order.status === "Out for Delivery") startDeliveryTracking(order);
     return;
   }
   const stopTrackingButton = e.target.closest("[data-stop-tracking]");
-  if (stopTrackingButton && isAdmin){
+  if (stopTrackingButton && authState.isAdmin){
     stopDeliveryTracking(stopTrackingButton.dataset.stopTracking);
     return;
   }
   const advanceButton = e.target.closest("[data-advance-order]");
-  if (advanceButton && isAdmin){
+  if (advanceButton && authState.isAdmin){
     const order = orders.find(item => String(item.id) === advanceButton.dataset.advanceOrder);
     if (!order) return;
     order.status = advanceButton.dataset.nextStatus;
@@ -1429,7 +725,7 @@ document.addEventListener("click", e => {
     return;
   }
   const deleteOrderButton = e.target.closest("[data-del-order]");
-  if (deleteOrderButton && isAdmin){
+  if (deleteOrderButton && authState.isAdmin){
     stopDeliveryTracking(deleteOrderButton.dataset.delOrder, true);
     orders = orders.filter(item => String(item.id) !== deleteOrderButton.dataset.delOrder);
     writeStore(STORE_ORDERS, orders);
@@ -1437,7 +733,7 @@ document.addEventListener("click", e => {
     return;
   }
   const deleteDishButton = e.target.closest("[data-del-dish]");
-  if (deleteDishButton && isAdmin){
+  if (deleteDishButton && authState.isAdmin){
     MENU.splice(Number(deleteDishButton.dataset.delDish), 1);
     writeStore(STORE_MENU, MENU);
     updateUI();
@@ -1446,7 +742,7 @@ document.addEventListener("click", e => {
 });
 
 document.addEventListener("change", e => {
-  if (!isAdmin) return;
+  if (!authState.isAdmin) return;
   const orderId = e.target.dataset.orderStatus;
   if (orderId){
     const order = orders.find(item => String(item.id) === orderId);
@@ -1532,7 +828,7 @@ $("useCurrentLocationBtn").addEventListener("click", () => {
   }, {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
 });
 
-$("checkoutForm").addEventListener("submit", e => {
+$("checkoutForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (checkoutStep === 1){
     if (![...cart].some(([i]) => MENU[i])) return;
@@ -1546,9 +842,13 @@ $("checkoutForm").addEventListener("submit", e => {
   const fee = orderMode === "delivery" ? deliveryFeeForNewOrder() : 0;
   const total = items.reduce((s, it) => s + Number(it.price) * it.qty, 0) + fee;
   const customer = $("coName").value.trim();
+  if (!isValidCustomerName(customer)){
+    toast("Enter a customer name up to 80 characters.");
+    return;
+  }
   const order = {
     id: Date.now().toString().slice(-5),
-    owner: currentUser ? currentUser.username : customer,
+    owner: authState.currentUser ? authState.currentUser.username : customer,
     customer,
     mode: orderMode,
     deliveryFee: fee,
@@ -1561,8 +861,16 @@ $("checkoutForm").addEventListener("submit", e => {
     status: "Pending",
     time: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})
   };
+  $("placeOrderBtn").disabled = true;
+  try {
+    Object.assign(order, await OrderApi.create(order));
+  } catch (error) {
+    toast(`Order was not saved: ${error.message}`);
+    renderCheckoutStep(2);
+    return;
+  }
   orders.unshift(order);
-  writeStore(STORE_ORDERS, orders);
+  writeStore(STORE_ORDERS, orders, false);
   cart.clear();
   $("checkoutForm").reset();
   deliveryCoordinates = null;
@@ -1571,25 +879,28 @@ $("checkoutForm").addEventListener("submit", e => {
   updateUI();
   $("orderMsg").classList.remove("hidden");
   $("orderMsg").innerHTML = `<b>Order #${esc(order.id)} placed!</b> Thank you, ${esc(order.customer)}. Total: <b>$${total.toFixed(2)}</b>.` +
-    (currentUser ? ` <a href="#" id="goProfAfterOrder" style="color:#145c33;text-decoration:underline;font-weight:600">View in Profile</a>` : "");
+    (authState.currentUser ? ` <a href="#" id="goProfAfterOrder" style="color:#145c33;text-decoration:underline;font-weight:600">View in Profile</a>` : "");
   const lnk = $("goProfAfterOrder");
   if (lnk) lnk.addEventListener("click", ev => { ev.preventDefault(); go("profile"); });
   renderCheckoutStep(3);
   toast(`Order #${order.id} placed!`);
 });
 
-$("loginForm").addEventListener("submit", e => {
+$("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const username = $("loginUser").value.trim();
   const password = $("loginPass").value;
   if (!username || !password){ $("loginErr").textContent = "Please enter username and password."; return; }
-  if (username.toLowerCase() === ADMIN_CREDS.username){
-    if (password !== ADMIN_CREDS.password){
-      $("loginErr").textContent = "Wrong username or password.";
+  if (username.toLowerCase() === APP_CONFIG.adminUsername){
+    try {
+      await AuthService.login(username, password);
+      orders = await OrderApi.list();
+    } catch (error) {
+      $("loginErr").textContent = error.message;
       return;
     }
-    currentUser = null;
-    isAdmin = true;
+    authState.currentUser = null;
+    authState.isAdmin = true;
     adminTab = "dashboard";
     localStorage.removeItem(STORE_USER);
     writeStore(STORE_ADMIN, true);
@@ -1598,18 +909,20 @@ $("loginForm").addEventListener("submit", e => {
     toast("Welcome, Admin!");
     return;
   }
-  isAdmin = false;
+  authState.isAdmin = false;
   localStorage.removeItem(STORE_ADMIN);
-  currentUser = {username, role:"customer"};
-  writeStore(STORE_USER, currentUser);
+  authState.currentUser = {username, role:"customer"};
+  AuthService.logout();
+  writeStore(STORE_USER, authState.currentUser);
   closeLogin();
   updateUI();
-  toast(`Welcome, ${getUserDisplayName(currentUser)}!`);
+  toast(`Welcome, ${getUserDisplayName(authState.currentUser)}!`);
 });
 
 $("adminLogoutBtn").addEventListener("click", () => {
   for (const orderId of trackingWatches.keys()) stopDeliveryTracking(orderId, true);
-  isAdmin = false;
+  authState.isAdmin = false;
+  AuthService.logout();
   localStorage.removeItem(STORE_ADMIN);
   view = "home";
   updateUI();
@@ -1672,7 +985,7 @@ $("adminAvatarInput").addEventListener("change", e => {
 });
 
 $("clearOrdersBtn").addEventListener("click", () => {
-  if (!isAdmin || !orders.length) return;
+  if (!authState.isAdmin || !orders.length) return;
   if (!window.confirm("Clear all orders? This cannot be undone.")) return;
   orders = [];
   writeStore(STORE_ORDERS, orders);
@@ -1682,7 +995,7 @@ $("clearOrdersBtn").addEventListener("click", () => {
 
 $("addDishForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!isAdmin) return;
+  if (!authState.isAdmin) return;
   const data = new FormData(e.target);
   const name = String(data.get("name") || "").trim();
   const cat = String(data.get("cat") || "");
@@ -1700,11 +1013,11 @@ $("addDishForm").addEventListener("submit", e => {
 
 $("settingsForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (isAdmin) saveShopSettings(e.target);
+  if (authState.isAdmin) saveShopSettings(e.target);
 });
 
 $("profileLogoutBtn").addEventListener("click", () => {
-  currentUser = null;
+  authState.currentUser = null;
   view = "home";
   localStorage.removeItem(STORE_USER);
   updateUI();
@@ -1718,7 +1031,7 @@ $("enableDeliveryAlerts").addEventListener("click", () => {
   }
   Notification.requestPermission().then(permission => {
     toast(permission === "granted" ? "Delivery alerts enabled." : "Delivery alerts were not enabled.");
-    if (currentUser) renderProfile();
+    if (authState.currentUser) renderProfile();
   }).catch(() => {
     toast("Could not enable browser notifications.");
   });
@@ -1729,7 +1042,7 @@ $("profileAvatarButton").addEventListener("click", () => {
 });
 
 $("profileAvatarInput").addEventListener("change", e => {
-  if (!currentUser) return;
+  if (!authState.currentUser) return;
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   if (!["image/png","image/jpeg","image/webp"].includes(file.type)){
@@ -1755,7 +1068,7 @@ $("profileAvatarInput").addEventListener("change", e => {
       const context = canvas.getContext("2d");
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const avatar = canvas.toDataURL("image/jpeg", 0.82);
-      const key = currentUser.username.toLowerCase();
+      const key = authState.currentUser.username.toLowerCase();
       const updatedProfiles = {
         ...profiles,
         [key]:{...(profiles[key] || {}),avatar}
@@ -1789,9 +1102,9 @@ $("profileAvatarInput").addEventListener("change", e => {
 
 $("profileForm").addEventListener("submit", e => {
   e.preventDefault();
-  if (!currentUser) return;
-  const key = currentUser.username.toLowerCase();
-  const previousName = getUserDisplayName(currentUser);
+  if (!authState.currentUser) return;
+  const key = authState.currentUser.username.toLowerCase();
+  const previousName = getUserDisplayName(authState.currentUser);
   const displayName = $("profileDisplayName").value.trim();
   if (!displayName || displayName.length > 80){ toast("Enter a display name up to 80 characters."); return; }
   const updatedProfiles = {
@@ -1825,7 +1138,7 @@ $("contactForm").addEventListener("submit", e => {
 });
 
 function notifyCustomerOfDelivery(order){
-  if (!currentUser || !matchesUser(order, currentUser)) return;
+  if (!authState.currentUser || !matchesUser(order, authState.currentUser)) return;
   const message = order.status === "Out for Delivery"
     ? `Order #${order.id} is on its way.`
     : `Order #${order.id} has been delivered.`;
@@ -1841,7 +1154,7 @@ function notifyCustomerOfDelivery(order){
 
 // Keep shared app data in sync without replacing each tab's signed-in user.
 window.addEventListener("storage", e => {
-  if (e.key === STORE_MENU){ MENU = readStore(STORE_MENU, DEFAULT_MENU); updateUI(); }
+  if (e.key === STORE_MENU){ MENU = MenuService.getMenu(); updateUI(); }
   if (e.key === STORE_ORDERS){
     const previousStatuses = new Map(orders.map(order => [String(order.id), order.status]));
     orders = readStore(STORE_ORDERS, []);
@@ -1858,7 +1171,27 @@ window.addEventListener("storage", e => {
   if (e.key === STORE_SETTINGS){ shopSettings = normalizeShopSettings(readStore(STORE_SETTINGS, DEFAULT_SETTINGS)); updateUI(); }
 });
 
+async function refreshSharedOrders(){
+  if (!authState.isAdmin) return;
+  try {
+    const sharedOrders = await OrderApi.list();
+    if (JSON.stringify(sharedOrders) !== JSON.stringify(orders)){
+      orders = sharedOrders;
+      writeStore(STORE_ORDERS, orders, false);
+      updateUI();
+    }
+  } catch (error) {
+    console.error("Could not refresh shared orders:", error);
+    if (error.message === "Administrator sign-in required.") {
+      authState.isAdmin = false;
+      AuthService.logout();
+      localStorage.removeItem(STORE_ADMIN);
+      updateUI();
+      toast("Admin session expired. Please sign in again.");
+    }
+  }
+}
+setInterval(refreshSharedOrders, APP_CONFIG.ordersPollIntervalMs);
+
 updateUI();
-</script>
-</body>
-</html>
+if (authState.isAdmin) refreshSharedOrders();

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasty Bites — Admin Console</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiNGRjgxMTUiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE2IiByPSIzLjUiIGZpbGw9IiNGRkZDRjQiLz48cGF0aCBkPSJNMTMgNDBhMTkgMTkgMCAwIDEgMzggMFoiIGZpbGw9IiNGRkZDRjQiLz48cmVjdCB4PSIxMCIgeT0iNDMiIHdpZHRoPSI0NCIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PHBhdGggZD0iTTI4IDM2cTQgMyA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI5MjQyMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiNGRjgxMTUiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE2IiByPSIzLjUiIGZpbGw9IiNGRkZDRjQiLz48cGF0aCBkPSJNMTMgNDBhMTkgMTkgMCAwIDEgMzggMFoiIGZpbGw9IiNGRkZDRjQiLz48cmVjdCB4PSIxMCIgeT0iNDMiIHdpZHRoPSI0NCIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSIzMiIgcj0iMi4yIiBmaWxsPSIjMjkyNDIxIi8+PHBhdGggZD0iTTI4IDM2cTQgMyA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI5MjQyMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/styles/variables.css">
+<link rel="stylesheet" href="./src/styles/reset.css">
+<link rel="stylesheet" href="./src/styles/typography.css">
+<link rel="stylesheet" href="./src/styles/global.css">
+<link rel="stylesheet" href="./src/styles/components.css">
+<link rel="stylesheet" href="./src/styles/admin.css">
+<link rel="stylesheet" href="./src/styles/kitchen.css">
+</head>
+<body data-page="admin">
+
+<div id="adminLoginScreen">
+  <div class="login-card">
+    <div class="login-head">
+      <svg class="brand-logo" viewBox="0 0 64 64" role="img" aria-label="Tasty Bites Logo">
+<rect width="64" height="64" rx="16" fill="#FF8115"/>
+<circle cx="32" cy="16" r="3.5" fill="#FFFCF4"/>
+<path d="M13 40a19 19 0 0 1 38 0Z" fill="#FFFCF4"/>
+<rect x="10" y="43" width="44" height="5" rx="2.5" fill="#292421"/>
+<circle cx="26" cy="32" r="2.2" fill="#292421"/>
+<circle cx="38" cy="32" r="2.2" fill="#292421"/>
+<path d="M28 36q4 3 8 0" fill="none" stroke="#292421" stroke-width="2" stroke-linecap="round"/>
+</svg>
+      <h1>Admin Sign in</h1>
+      <p>Enter your administrator credentials.</p>
+    </div>
+    <form id="adminLoginForm" class="login-form">
+      <label>Username
+        <input name="username" id="adLoginUser" placeholder="Enter username" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input name="password" id="adLoginPass" type="password" placeholder="Enter password" autocomplete="current-password" required>
+      </label>
+      <p id="adLoginErr" class="login-err" role="alert"></p>
+      <button type="submit" class="btn-primary" style="width:100%">Login to Admin</button>
+    </form>
+    <div class="login-divider">OR</div>
+    <div class="customer-login">
+      <h2>Customer Sign in</h2>
+      <p>Sign in to open the store and view your customer profile.</p>
+      <form id="customerLoginForm" class="login-form">
+        <label>Username
+          <input name="username" id="customerLoginUser" placeholder="Enter your name" autocomplete="username" required>
+        </label>
+        <label>Password
+          <input name="password" id="customerLoginPass" type="password" placeholder="Enter password" autocomplete="current-password" required>
+        </label>
+        <p id="customerLoginErr" class="login-err" role="alert"></p>
+        <button type="submit" class="btn-outline" style="width:100%">Login as Customer</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="adminShell" class="hidden" aria-label="Admin Console">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" role="img" aria-label="Tasty Bites Logo">
+<rect width="64" height="64" rx="16" fill="#FF8115"/>
+<circle cx="32" cy="16" r="3.5" fill="#FFFCF4"/>
+<path d="M13 40a19 19 0 0 1 38 0Z" fill="#FFFCF4"/>
+<rect x="10" y="43" width="44" height="5" rx="2.5" fill="#292421"/>
+<circle cx="26" cy="32" r="2.2" fill="#292421"/>
+<circle cx="38" cy="32" r="2.2" fill="#292421"/>
+<path d="M28 36q4 3 8 0" fill="none" stroke="#292421" stroke-width="2" stroke-linecap="round"/>
+</svg>
+      <div>
+        <span class="brand-name" data-shop-name>Tasty Bites</span>
+        <span class="brand-sub" style="color:rgba(255,255,255,.55)">Admin Console</span>
+      </div>
+    </div>
+    <nav class="admin-nav">
+      <button type="button" data-atab="dashboard" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button>
+      <button type="button" data-atab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4Z"/><path d="M9 9h6M9 13h4"/></svg>Orders<span id="sideOrderCount" class="nav-count hidden">0</span></button>
+      <button type="button" data-atab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button>
+      <button type="button" data-atab="kitchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 13.5a4 4 0 0 1 .5-7.9A5 5 0 0 1 16 5a4 4 0 0 1 2 7.5V19H6v-5.5Z"/><path d="M6 15h12"/></svg>Kitchen</button>
+      <button type="button" data-atab="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 1.8 5 4.5"/></svg>Customers</button>
+      <button type="button" data-atab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.5 7.5 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a7.5 7.5 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a7.5 7.5 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a7.5 7.5 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>Settings</button>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <a href="index.html" target="_blank" rel="noopener">&larr; Open Store</a>
+      <button type="button" id="adminLogoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1 id="adminHeading">Dashboard</h1>
+      <span class="user-pill"><span class="user-dot" id="adminInitial">A</span><span id="adminNameLabel">Admin</span></span>
+    </div>
+
+    <div id="atabDashboard">
+      <div class="stats-grid" style="margin-top:0">
+        <div class="stat-card"><div class="stat-ico si-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"/></svg></div><div><strong id="adTotalOrders">0</strong><small>Total Orders</small></div></div>
+        <div class="stat-card"><div class="stat-ico si-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><strong id="adRevenue">$0.00</strong><small>Total Revenue</small></div></div>
+        <div class="stat-card"><div class="stat-ico si-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg></div><div><strong id="adCustomers">0</strong><small>Customers</small></div></div>
+        <div class="stat-card"><div class="stat-ico si-amber"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7L12 2Z"/></svg></div><div><strong id="adRating">4.8</strong><small>Rating</small></div></div>
+      </div>
+      <div class="admin-grid-2">
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:10px">
+            <h3 style="margin:0">Sales Overview</h3>
+            <small style="color:var(--muted)">By Order Total</small>
+          </div>
+          <div id="salesChart" class="chart-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:10px">
+            <h3 style="margin:0">Recent Orders</h3>
+            <button type="button" class="btn-outline btn-sm" data-atab="orders">View All &rarr;</button>
+          </div>
+          <div id="adRecentOrders"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="atabOrders" class="hidden">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:12px">
+          <h3 style="margin:0">All Orders</h3>
+          <button type="button" class="btn-danger btn-sm" id="clearOrdersBtn">Clear all orders</button>
+        </div>
+        <div id="ordersWrap" class="table-wrap"></div>
+      </div>
+    </div>
+
+    <div id="atabMenu" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 12px">Manage Menu</h3>
+        <form id="addDishForm" class="add-dish-form">
+          <input name="name" placeholder="Dish name" required>
+          <select name="cat" id="dishCatSelect"></select>
+          <input name="price" type="number" min="0.5" step="0.5" placeholder="Price ($)" required>
+          <button type="submit" class="btn-primary btn-sm">+ Add Dish</button>
+        </form>
+        <div id="adminMenuWrap" class="table-wrap"></div>
+      </div>
+    </div>
+
+    <div id="atabKitchen" class="hidden">
+      <div class="kitchen-dashboard-head">
+        <div><h2>Kitchen Dashboard</h2><p>Track every order from preparation to delivery.</p></div>
+        <div class="kitchen-chef"><img src="./public/images/kitchen-chef.png" alt="Chef with a white hat and folded arms"></div>
+      </div>
+      <div class="stats-grid" style="margin-top:0">
+        <div class="stat-card"><div class="stat-ico si-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><strong id="kNew">0</strong><small>New Orders</small></div></div>
+        <div class="stat-card"><div class="stat-ico si-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 13.5a4 4 0 0 1 .5-7.9A5 5 0 0 1 16 5a4 4 0 0 1 2 7.5V19H6v-5.5Z"/></svg></div><div><strong id="kPrep">0</strong><small>Preparing</small></div></div>
+        <div class="stat-card"><div class="stat-ico si-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg></div><div><strong id="kReady">0</strong><small>Ready</small></div></div>
+        <div class="stat-card"><div class="stat-ico si-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/></svg></div><div><strong id="kDelivery">0</strong><small>On Delivery</small></div></div>
+      </div>
+      <div class="card">
+        <div class="flex-between kitchen-queue-head"><h3 style="margin:0">Orders Queue</h3><button type="button" class="btn-outline btn-sm" data-atab="orders">View All &rarr;</button></div>
+        <div id="kitchenQueue" class="table-wrap"></div>
+      </div>
+    </div>
+
+    <div id="atabCustomers" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 12px">Customers</h3>
+        <div id="customersWrap" class="table-wrap"></div>
+      </div>
+    </div>
+    <div id="atabSettings" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px">Store Settings</h3>
+        <p style="margin:0 0 18px;color:var(--muted)">Update the store details shown to customers and used for delivery directions.</p>
+        <form id="settingsForm">
+          <div class="settings-grid">
+            <label>Store name<input id="settingShopName" name="shopName" maxlength="80" required></label>
+            <label>Admin display name<input id="settingAdminName" name="adminName" maxlength="80" required></label>
+            <label>Store address<input id="settingShopAddress" name="shopAddress" maxlength="180" required></label>
+            <label>Delivery fee (USD)<input id="settingDeliveryFee" name="deliveryFee" type="number" min="0" step="0.01" required></label>
+            <label>Contact phone<input id="settingPhone" name="phone" type="tel" maxlength="40" placeholder="Optional"></label>
+            <label>Opening time<input id="settingOpenTime" name="openTime" type="time"></label>
+            <label>Closing time<input id="settingCloseTime" name="closeTime" type="time"></label>
+          </div>
+          <div class="settings-actions">
+            <a id="shopMapLink" class="btn-outline btn-sm" href="https://www.google.com/maps/search/?api=1&query=%23123%2C%20Phnom%20Penh%2C%20Cambodia" target="_blank" rel="noopener noreferrer">View shop on map</a>
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
